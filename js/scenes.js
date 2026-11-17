@@ -71,23 +71,24 @@ ZV.mech=st=>MECH[st.id]||'classic';
 const TGT={power:'d2',lever:'d1',brew:'d1'};   /* 문이 아니라 물건을 넣는 곳 (구경거리 자리를 장치로 바꿔 쓴다) */
 const ALLOW={classic:['key','piece'],code:['memo'],power:['fuse'],order:['v0','v1','v2','v3','v4'],dark:['blade','grip','cutter'],lever:['chip'],brew:['serum','antidote']};
 const TGTTXT={power:'점검창 옆 비상 배전반',lever:'대형 분석 화면',brew:'해독제 합성 탱크'};
+const CHEST={s2:'dial',s3:'scan',s4:'pattern',s5:'dial',s6:'scan'};   /* 16차: 보관함 잠금 방식 (1구역은 열쇠) */
 ZV.wallsFor=function(st){const pids=ZV.stagePids(st),pidOf={},m=ZV.mech(st),tg=TGT[m];ROLES.forEach((r,i)=>{if(pids[i])pidOf[r]=pids[i];});
  const hasKey=m==='classic'&&pids.length>=3;
  const pz=(role,need)=>({id:role+st.id,role,act:pidOf[role]?{k:'pz',pid:pidOf[role],need,role}:{k:'look',text:LOOKTXT[role]}});
  const look=r=>({id:r,role:r,act:r===tg?{k:'tgt'}:{k:'look'}});
  const walls=[
-  {name:'정면',props:[{id:'door',role:'door',act:{k:'door'}},pz('desk',null),{id:'lamp',role:'lamp',act:{k:'lamp'}},look('d1')]},
+  {name:'정면',props:[{id:'door',role:'door',act:{k:'door'}},pz('desk',null),look('d1')]},
   {name:'왼쪽 벽',props:[pz('shelf',null),look('d2'),pz('alcove','lamp')]},
-  {name:'오른쪽 벽',props:[pz('chest',hasKey?'key':null),look('d3'),pidOf.ext?pz('ext',null):look('d4')]}];
+  {name:'오른쪽 벽',props:[pz('chest',hasKey?'key':(m!=='classic'&&CHEST[st.id])||null),look('d3'),pidOf.ext?pz('ext',null):look('d4')]}];
  return{walls,pidOf,hasKey};};
 
 /* ================= 상태 도우미 ================= */
 ZV.curStage=function(){const L=ZV.stages(),G=ZV.G();G.si=clamp(G.si,0,L.length-1);return L[G.si];};
-const hasItem=id=>ZV.G().items.includes(id);
+const hasItem=id=>id==='lamp'||ZV.G().items.includes(id);   /* 16차: 손전등은 처음부터 허리에 차고 있다 (매번 줍지 않음) */
 const addItem=id=>{ZV.G().items.push(id);};
 const delItem=id=>{const it=ZV.G().items,i=it.indexOf(id);if(i>=0)it.splice(i,1);};
 const ITEM={lamp:{n:'손전등',d:'허리에 찬 손전등. 가지고 있으면 어두운 곳이 보인다.'},key:{n:'보관함 열쇠',d:'철제 보관함의 열쇠 구멍에 맞을 것 같다. 들고 보관함을 눌러 꽂아 보자.'},piece:{n:'해독제 앰플 조각',d:'정면 철문의 장착부에 끼워 넣는 조각이다. 들고 문을 눌러 끼워 보자.'},
- memo:{n:'암호 메모',d:()=>memoLines(ZV.curStage()).join(' / ')},
+ memo:{n:'암호 쪽지',d:'접힌 쪽지 묶음. 열쇠고리에서 눌러 펼쳐 보자.'},
  fuse:{n:'예비 퓨즈',d:'배전반에 꽂는 유리 퓨즈다. 들고 왼쪽 벽 배전반을 눌러 꽂아 보자.'},
  blade:{n:'절단기 날',d:'손잡이가 빠진 절단기 날. 이것만으론 쓸 수 없다. 손잡이와 합쳐 보자.'},grip:{n:'절단기 손잡이',d:'날이 빠진 절단기 손잡이. 날과 합쳐 보자. (하나를 든 채 다른 하나를 누르기)'},
  cutter:{n:'절단기',d:'쇠사슬도 끊을 수 있을 것 같다. 들고 문을 눌러 보자.'},
@@ -100,12 +101,12 @@ VL.split('').forEach((L,i)=>{ITEM['v'+i]={n:'시료병 '+L,d:()=>`라벨: 감염
 ZV.ITEM=ITEM;
 ZV.itemDesc=id=>{const d=ITEM[id].d;return typeof d==='function'?d():d;};
 /* 문항의 정답 (교사가 값을 바꿔도 그 값으로 계산) */
-const ansOf=pid=>{try{return ZV.RM[pid].build(ZV.getParams(pid)).ans;}catch(e){return{kind:'int',v:0};}};
+const ansOf=pid=>{try{return ZV.buildPz(pid).ans;}catch(e){return{kind:'int',v:0};}};
 const nOf=st=>ZV.stagePids(st).length;
 const solvedCount=st=>ZV.stagePids(st).filter(ZV.isSolved).length;
 /* 2구역 키패드: n번째 자리 = n번째 자물쇠 정답의 일의 자리 */
 const codeOf=st=>ZV.stagePids(st).map(pid=>(ZV.ansPlain(ansOf(pid)).replace(/\D/g,'').slice(-1)||'0')).join('');
-function memoLines(st){return ZV.stagePids(st).map((pid,i)=>ZV.isSolved(pid)?`${i+1}번째 자리 ← '${ZV.RM[pid].name}' 정답 ${ZV.ansPlain(ansOf(pid))}의 일의 자리`:`${i+1}번째 자리: ?`);}
+function memoLines(st,btn){return ZV.stagePids(st).map((pid,i)=>ZV.isSolved(pid)?`${i+1}번째 자리 = <b>'${ZV.RM[pid].name}'</b> 자물쇠 정답의 <b>일의 자리</b>`+(btn?` <button class="btn ghost sm" data-act="pzRe" data-p="${pid}">다시 보기</button>`:''):`${i+1}번째 자리 = ? <span class="small">(아직 쪽지를 못 찾음)</span>`);}
 /* 4구역 시료병 라벨 */
 function vialP(st,i){const pid=ZV.stagePids(st)[i];if(!pid)return{x:0,t:'?'};const a=ansOf(pid);return a.kind==='pq'?{x:a.p/a.q,t:`${a.p}/${a.q}`}:{x:a.v,t:ZV.ansPlain(a)};}
 /* 6구역 레버: 이름마다 다른 무늬(옆 친구 답을 그대로 베끼지 못하게). 막대 값의 평균 m은 정수, 어떤 막대도 m과 같지 않다 */
@@ -141,7 +142,7 @@ const STORY5=['바닥에 떨어진 환자 기록: "피험자 12번 — 잠복기
 function grant(st,pid){const G=ZV.G(),F=G.flags,m=ZV.mech(st),W=ZV.wallsFor(st),role=Object.keys(W.pidOf).find(r=>W.pidOf[r]===pid),pids=ZV.stagePids(st),idx=pids.indexOf(pid);
  const prev=pids.filter(p=>p!==pid&&F['rw:'+p]).length;F['rw:'+pid]=1;
  if(m==='classic'){if(role==='desk'&&W.hasKey){addItem('key');return['서랍 안에서 작은 놋쇠 열쇠를 찾았다. 허리춤 열쇠고리에 걸었다.',['dojin','오른쪽 벽의 철제 보관함 열쇠일 거야.']];}addItem('piece');return['해독제 앰플 조각을 손에 넣었다. 열쇠고리 주머니에 넣었다.'];}
- if(m==='code'){if(!hasItem('memo'))addItem('memo');return[`자물쇠 안쪽에 쪽지가 붙어 있다. "철문 암호 ${idx+1}번째 자리 = 이 자물쇠 정답의 일의 자리"`,['dojin',`이 자물쇠 정답은 ${ZV.ansPlain(ansOf(pid))}였지. 암호 메모에 적어 두자.`]];}
+ if(m==='code'){if(!hasItem('memo'))addItem('memo');return['자물쇠 안쪽에 접힌 쪽지가 붙어 있다. 떼어서 열쇠고리에 끼웠다.',['dojin','철문 암호에 관한 쪽지 같아. 열쇠고리에서 눌러 펼쳐 보자.']];}
  if(m==='power'){addItem('fuse');return['자물쇠 안쪽에서 예비 퓨즈를 찾았다. 열쇠고리 주머니에 넣었다.'].concat(prev?[]:[['dojin','왼쪽 벽 점검창 옆에 배전반이 있었지. 퓨즈를 꽂으면 전원이 돌아올 거야.']]);}
  if(m==='order'){addItem('v'+idx);return[`잠금이 풀리며 시료병 ${VL[idx]}가 나왔다. 라벨: "감염 확률 ${vialP(st,idx).t}"`].concat(prev?[]:[['dojin','라벨의 확률이 방금 내가 구한 답이군. 잘 기억해 두자.']]);}
  if(m==='dark'){if(pids.length===1){addItem('cutter');return['자물쇠 안쪽에서 절단기를 찾았다!'];}
@@ -332,7 +333,7 @@ ZV.tapProp=function(pid){if(ZV.swiped&&Date.now()-ZV.swiped<350)return;if(narr.b
  const wrongUse=()=>{const n=ITEM[sel].n;unsel();ZV.say(`${ZV.jo(n,'은','는')} 여기에 쓸 수 없는 것 같다.`);};
  /* 5구역 정전: 손전등을 찾기 전에는 손전등 말고 아무것도 만질 수 없다 */
  if(blackout(st)&&!hasItem('lamp')&&a.k!=='lamp'){ZV.say(['너무 어둡다. 손을 더듬어도 아무것도 잡히지 않는다.',['dojin','손전등…… 정면 책상 근처에서 뭔가 반짝였던 것 같은데.']]);return;}
- if(a.k==='look'){if(sel&&sel!=='lamp'){wrongUse();return;}if(ZV.recTry&&ZV.recTry(st,p.role||p.id,imT||a.text))return;ZV.say(imT||a.text||'특별한 것은 없는 것 같다.');return;}
+ if(a.k==='look'){if(sel&&sel!=='lamp'){wrongUse();return;}if(ZV.recTry&&ZV.recTry(st,p.role||p.id,imT||a.text))return;const cl=clueAt(st,p.role||p.id);ZV.say(cl?[imT||a.text||'자세히 살펴보았다.',cl]:(imT||a.text||'특별한 것은 없는 것 같다.'));return;}
  if(a.k==='lamp'){if(G.flags['lamp:'+st.id]){ZV.say('이미 가져왔다.');return;}G.flags['lamp:'+st.id]=1;addItem('lamp');ZV.save();ZV.drawScene();ZV.drawInv();ZV.say(['손전등을 손에 넣었다. 허리춤에 찼다.',['dojin','이걸로 어두운 곳도 볼 수 있겠어.']]);return;}
  const c={st,G,a,sel,hot,hx,hy,IMX,unsel,wrongUse};
  if(a.k==='tgt'){tapTarget(c);return;}
@@ -349,8 +350,9 @@ ZV.tapProp=function(pid){if(ZV.swiped&&Date.now()-ZV.swiped<350)return;if(narr.b
   if(held>0){ZV.say([`문 위 장착부 ${need}칸 중 ${ins}칸이 찼다.`,['dojin','허리춤에 앰플 조각이 있다. 아래 열쇠고리에서 조각을 골라 들고, 문을 눌러 끼워 보자.']]);blinkSlot('piece');return;}
   ZV.say(`문 위 장착부 ${need}칸 중 ${ins}칸이 찼다. 아직 열리지 않는다.`);return;}
  if(a.k==='pz'){
-  if(ZV.isSolved(a.pid)){if(sel&&sel!=='lamp'){wrongUse();return;}ZV.say(SOLVEDTXT[a.role]||'이미 해제한 자물쇠다. (해결함)');return;}
+  if(ZV.isSolved(a.pid)){if(sel&&sel!=='lamp'){wrongUse();return;}ZV.openPuzzle(a.pid);return;}   /* 16차: 푼 자물쇠도 다시 열어 문제·답·풀이를 확인 */
   if(a.need==='lamp'&&!hasItem('lamp')){ZV.say('너무 어두워서 아무것도 보이지 않는다. 손전등이 필요하다.');return;}
+  if(CHTXT[a.need]&&!G.flags['chest:'+st.id]){if(sel&&sel!=='lamp'){wrongUse();return;}chestOpen(st,a.pid,a.need);return;}
   if(a.need==='key'&&!G.flags['chest:'+st.id]){
    if(sel==='key'){ZV.using=true;ZV.fxUse('key',hx,hy,()=>{ZV.using=false;delItem('key');G.sel=null;G.flags['chest:'+st.id]=1;ZV.fxNew={};ZV.save();ZV.drawScene();ZV.drawInv();ZV.say(['열쇠를 꽂고 돌렸다. 철컥 — 보관함 잠금이 풀렸다.','……안쪽에 수학 자물쇠가 하나 더 있다.'],()=>ZV.openPuzzle(a.pid));});return;}
    if(sel){wrongUse();return;}
@@ -424,7 +426,7 @@ function devBox(title,body){$('#ov').innerHTML=`<div class="ov"><div class="box 
 function kpDraw(msg,bad){const st=ZV.curStage(),n=nOf(st);
  devBox('철문 키패드',`<div class="kpd ${bad?'bad':''}">${[...Array(n)].map((_,i)=>`<span>${KP.buf[i]||'_'}</span>`).join('')}</div>
  <div class="kpg">${['1','2','3','4','5','6','7','8','9','←','0','OK'].map(k=>`<button class="kpb ${k==='OK'?'ok':''}" data-act="${k==='←'?'kpDel':k==='OK'?'kpOk':'kp'}" data-d="${k}">${k}</button>`).join('')}</div>
- <div class="memo"><b>암호 메모</b><br>${memoLines(st).join('<br>')}</div><div class="fb ${bad?'bad':''}">${msg||''}</div>`);}
+ <div class="memo"><b>암호 쪽지</b><br>${memoLines(st,1).join('<br>')}<br><span class="small">정답이 기억나지 않으면 [다시 보기]로 자물쇠를 다시 열어 확인해요.</span></div><div class="fb ${bad?'bad':''}">${msg||''}</div>`);}
 function scrDraw(){const st=ZV.curStage(),L=leverSet(st),mx=Math.max(...L.vals),W=100,H=60;
  const bars=L.vals.map((v,i)=>{const bh=(H-16)*v/mx,x=12+i*22;return`<rect x="${x}" y="${H-8-bh}" width="14" height="${bh}" fill="#7be04a"/><text x="${x+7}" y="${H-10-bh}" font-size="5" text-anchor="middle" fill="#eaffe0">${v}</text><text x="${x+7}" y="${H-1.5}" font-size="5" text-anchor="middle" fill="#ffd84a">${'①②③④'[i]}</text>`;}).join('');
  devBox('데이터 분석 화면',`<svg viewBox="0 0 ${W} ${H}" class="scrsvg"><rect width="${W}" height="${H}" fill="#03100a"/><path d="M8 ${H-8}H${W-4}" stroke="#2f7d3a" stroke-width=".6"/>${bars}</svg>
@@ -432,6 +434,40 @@ function scrDraw(){const st=ZV.curStage(),L=leverSet(st),mx=Math.max(...L.vals),
 function lvDraw(msg,bad){const st=ZV.curStage(),s=lvState(st);
  devBox('보안 레버',`<p class="small">레버를 누르면 위(▲)·아래(▼)가 바뀌어요. 단서는 정면 대형 화면에 있어요.</p><div class="lvg">${s.map((u,i)=>`<button class="lvb ${u?'up':''}" data-act="lvT" data-i="${i}"><i></i><b>${'①②③④'[i]}</b><span>${u?'▲ 위':'▼ 아래'}</span></button>`).join('')}</div>
  <div class="inrow"><button class="btn" data-act="lvOk">레버 당기기</button></div><div class="fb ${bad?'bad':''}">${msg||''}</div>`);}
+
+/* ---------- 16차: 보관함 잠금이 구역마다 다르다 (1구역 열쇠 · 번호 다이얼 · 손바닥 스캐너 · 화살표 패턴) ---------- */
+const CHTXT={dial:'번호 다이얼 잠금',scan:'손바닥 스캐너 잠금',pattern:'화살표 패턴 잠금'};
+const ARW='↑→↓←';
+const chSeed=st=>{const nm=(ZV.S.cur||'')+'#'+st.id;let h=2166136261;for(const c of nm)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h;};
+const dialCode=st=>{const h=chSeed(st);return[0,1,2].map(i=>1+Math.floor(hs(h%9973,i+21)*9)).join('');};
+const patCode=st=>{const h=chSeed(st);return[0,1,2,3].map(i=>Math.floor(hs(h%7919,i+31)*4));};
+/* 단서가 적힌 곳 (그 방의 기록물과 겹치지 않는 구경거리) */
+const CLUE={s2:{at:'d1',f:st=>`모니터 테두리에 누군가 매직으로 적어 두었다. <b>"보관함 ${dialCode(st).split('').join('-')}"</b>`},
+ s4:{at:'d3',f:st=>`화면 구석에서 화살표가 차례로 깜빡인다. <b>${patCode(st).map(i=>ARW[i]).join(' ')}</b> ……보관함 패턴일까?`},
+ s5:{at:'d3',f:st=>`손전등을 비추자 벽에 긁어 쓴 숫자가 드러났다. <b>"${dialCode(st).split('').join(' ')}"</b>`}};
+function clueAt(st,key){const c=CLUE[st.id],F=ZV.G().flags;if(!c||c.at!==key||F['chest:'+st.id])return null;F['clue:'+st.id]=1;ZV.save();return c.f(st);}
+const CH={st:null,pid:null,kind:'',d:[1,1,1],seq:[],hold:null};
+function chestOpen(st,pid,kind){Object.assign(CH,{st,pid,kind,d:[1,1,1],seq:[]});chDraw();}
+function chDone(){const st=CH.st,G=ZV.G();G.flags['chest:'+st.id]=1;ZV.fxNew={};ZV.save();$('#ov').innerHTML='';ZV.AUDIO&&ZV.AUDIO.sfx('unlock');ZV.drawScene();
+ ZV.say(['철컥 — 보관함 잠금이 풀렸다.','……안쪽에 수학 자물쇠가 하나 더 있다.'],()=>ZV.openPuzzle(CH.pid));}
+function chDraw(msg,bad){const st=CH.st,k=CH.kind,seen=ZV.G().flags['clue:'+st.id];let body='';
+ if(k==='dial')body=`<p class="small">세 자리 번호를 맞추면 열린다. 숫자 위아래를 눌러 돌려요.</p><div class="dial">${CH.d.map((v,i)=>`<div><button class="kpb" data-act="chD" data-i="${i}" data-d="1">▲</button><span>${v}</span><button class="kpb" data-act="chD" data-i="${i}" data-d="-1">▼</button></div>`).join('')}</div><div class="inrow" style="justify-content:center"><button class="btn" data-act="chOk">열기</button></div>`+(seen?'':`<p class="small">번호를 모르겠다. 이 방 어딘가에 적혀 있지 않을까?</p>`);
+ else if(k==='pattern')body=`<p class="small">화살표 4개를 순서대로 누르면 열린다.</p><div class="kpd">${[0,1,2,3].map(i=>`<span>${CH.seq[i]!=null?ARW[CH.seq[i]]:'_'}</span>`).join('')}</div><div class="kpg arw">${[0,1,2,3].map(i=>`<button class="kpb" data-act="chA" data-i="${i}">${ARW[i]}</button>`).join('')}</div>`+(seen?'':`<p class="small">순서를 모르겠다. 이 방의 화면이나 벽을 살펴보자.</p>`);
+ else body=`<p class="small">${st.id==='s3'?'서리가 낀 스캐너다. 손바닥을 대고 서리가 녹을 때까지':'손바닥을 대고 인식이 끝날 때까지'} <b>꾹 누르고 있어요</b>.</p><button class="scanb" id="scanB">✋<span>손바닥 대기</span><i id="scanP"></i></button>`;
+ devBox('보관함 · '+CHTXT[k],body+`<div class="fb ${bad?'bad':''}">${msg||''}</div>`);
+ const b=$('#scanB');if(b){const stop=()=>{clearInterval(CH.hold);CH.hold=null;const p=$('#scanP');if(p&&!CH.ok)p.style.width='0';};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();CH.ok=false;let t=0;ZV.AUDIO&&ZV.AUDIO.sfx('static');clearInterval(CH.hold);CH.hold=setInterval(()=>{t+=50;const p=$('#scanP');if(p)p.style.width=Math.min(100,t/20)+'%';if(t>=2000){CH.ok=true;stop();chDone();}},50);});
+  ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop));b.addEventListener('contextmenu',e=>e.preventDefault());}}
+Object.assign(ZV.BACT,{
+ chD:t=>{const i=+t.dataset.i;CH.d[i]=(CH.d[i]+ +t.dataset.d+8)%9+1;chDraw();},
+ chOk:()=>{if(CH.d.join('')===dialCode(CH.st)){chDone();return;}failFx();chDraw('번호가 맞지 않는다.',true);},
+ chA:t=>{CH.seq.push(+t.dataset.i);if(CH.seq.length<4){chDraw();return;}if(CH.seq.join()===patCode(CH.st).join()){chDone();return;}CH.seq=[];failFx();chDraw('삐빅 — 순서가 틀렸다. 처음부터 다시.',true);},
+ pzRe:t=>{$('#ov').innerHTML='';ZV.openPuzzle(t.dataset.p);},
+ memoOpen:()=>ZV.memoOpen()});
+/* 16차: 암호 쪽지는 열쇠고리에서 눌러 펼쳐 본다. 정답은 적혀 있지 않다 — 기억나지 않으면 자물쇠를 다시 열어 확인 */
+ZV.memoOpen=function(){const st=ZV.curStage();ZV.AUDIO&&ZV.AUDIO.sfx('paper');
+ $('#ov').innerHTML=`<div class="ov recv"><div class="recw"><div class="paper unf"><div class="pno">접힌 쪽지 ${solvedCount(st)}장</div><h3>철문 암호</h3><div class="pbody">${memoLines(st,1).join('<br>')}<p class="hand">정답이 기억나지 않으면 [다시 보기]로 그 자물쇠를 다시 열어 확인할 것.</p></div></div><p style="text-align:center"><button class="btn" data-act="close">접기</button></p></div></div>`;};
+
 ZV.SACT={
  kp:t=>{const n=nOf(ZV.curStage());if(KP.buf.length<n)KP.buf+=t.dataset.d;kpDraw();},
  kpDel:()=>{KP.buf=KP.buf.slice(0,-1);kpDraw();},

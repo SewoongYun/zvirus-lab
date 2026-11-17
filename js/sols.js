@@ -41,6 +41,6 @@ c7b:({s,L})=>{const x=(3.92*s/L)**2;return[`신뢰도 95% 신뢰구간의 길이
 };
 ZV.SOL=S;
 /* 정답을 맞힌 뒤 문제 창에 넣는 풀이 상자 */
-ZV.solHTML=function(){const C=ZV.CUR,f=C&&S[C.id];if(!f)return'';let L;try{L=f(C.P,C.B);}catch(e){return'';}
+ZV.solHTML=function(){const C=ZV.CUR,f=C&&S[C.id];if(!f)return'';let L;try{L=C.B.sol||f(C.P,C.B);}catch(e){return'';}
  return`<details class="sol" open><summary>단계별 풀이 보기</summary><ol>${L.map(x=>`<li>${x}</li>`).join('')}</ol><div class="solans">정답: <b>${ZV.ansText(C.B.ans)}</b></div></details>`;};
 })();

@@ -22,16 +22,16 @@ function titleScreen(){ZV.screen='title';ZV.introOn=false;document.body.classLis
  ${(()=>{const P=ZV.part();return P.of>1?`<p><span class="pill partp">이번 시간: ${P.no}차시 / ${P.of} · ${P.name}</span></p>`:'';})()}
  <p><input id="nm" class="nm" maxlength="12" placeholder="이름(또는 번호)" value="${esc(ZV.S.cur||'')}" autocomplete="off"></p>
  ${names.length?`<div class="small">이어서 하려면 이름을 눌러요</div><div class="names">${names.map(n=>`<button data-act="pick" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
- <p><button class="btn big" data-act="start">시작 / 이어하기</button></p><p>${brightSeg()}</p><p>${sndBtn()} ${musBtn()} ${fxBtn()} <button class="btn ghost sm" data-act="introAgain">인트로 영상</button> <button class="btn ghost sm" data-act="teacher">교사 설정</button></p></div></div>`;}
+ <div id="lvs">${lvSegIn()}</div><p><button class="btn big" data-act="start">시작 / 이어하기</button></p><p>${brightSeg()}</p><p>${sndBtn()} ${musBtn()} ${fxBtn()} <button class="btn ghost sm" data-act="introAgain">인트로 영상</button> <button class="btn ghost sm" data-act="teacher">교사 설정</button></p></div></div>`;}
 /* ---------- 문제 패널 (문제 → 조건 → 답 넣는 법 → 실험대 → 자물쇠) ---------- */
 ZV.adv=function(k){if(!ZV.CUR||ZV.CUR.step>=k)return;ZV.CUR.step=k;drawSteps();};
 function drawSteps(){const ul=$('#steps');if(!ul||!ZV.CUR)return;ul.innerHTML=ZV.CUR.B.steps.map((s,i)=>`<li class="${i<ZV.CUR.step?'done':i===ZV.CUR.step?'now':''}"><span class="ck"></span><span>${s}</span>${i===ZV.CUR.step?'<span class="tag">지금</span>':''}</li>`).join('');}
 function drawHints(){if(!ZV.CUR)return;const st=ZV.rs(ZV.CUR.id),H=ZV.CUR.B.hints;$('#hints').innerHTML=H.slice(0,st.hints).map((h,i)=>`<div class="h"><b>서연의 힌트 ${i+1} (무전).</b> ${h}</div>`).join('');updHint();}
 function updHint(){const btn=$('#hbtn');if(!btn||!ZV.CUR)return;const st=ZV.rs(ZV.CUR.id),H=ZV.CUR.B.hints;if(st.solved||st.hints>=H.length){btn.style.display='none';return;}btn.style.display='';const rem=Math.max(0,ZV.S.settings.hintWait-Math.floor((Date.now()-ZV.CUR.hintT)/1000));btn.disabled=rem>0;btn.textContent=rem>0?`서연의 힌트 ${st.hints+1} (${rem}초 후)`:`서연의 힌트 ${st.hints+1} 듣기${ZV.S.settings.hintPenalty?` (+${ZV.S.settings.hintPenalty}초)`:''}`;}
-ZV.openPuzzle=function(pid){const R=ZV.RM[pid],P=ZV.getParams(pid),B=R.build(P),st=ZV.rs(pid);ZV.CUR={id:pid,P,B,step:st.solved?B.steps.length:0,hintT:Date.now()};ZV.BS=null;ZV.pending=null;
+ZV.openPuzzle=function(pid){const R=ZV.RM[pid],P=ZV.getParams(pid),B=ZV.buildPz(pid,P),st=ZV.rs(pid);ZV.CUR={id:pid,P,B,step:st.solved?B.steps.length:0,hintT:Date.now()};ZV.BS=null;ZV.pending=null;
  pz.hidden=false;pz.scrollTop=0;
- pz.innerHTML=`<div class="wrap"><div class="top"><button class="btn ghost sm" data-act="pzClose">← 돌아가기</button><h1>${R.name}</h1>${timerPill()}</div><p class="story"><span class="pill">${R.tag}</span> ${R.topic}</p>
- <section class="card"><h3><span class="no">1</span>문제</h3><p class="q">${B.q}</p>${ZV.changed(pid)?'<div class="small" style="margin-top:6px">※ 교사가 값을 바꾼 문항이에요 (정답이 기본값과 달라요)</div>':''}</section>
+ pz.innerHTML=`<div class="wrap"><div class="top"><button class="btn ghost sm" data-act="pzClose">← 돌아가기</button><h1>${R.name}</h1>${timerPill()}</div><p class="story"><span class="pill">${R.tag}</span> <span class="pill lvp lv${B.lv}">난이도 ${ZV.LVNAME[B.lv]}</span> ${R.topic}</p>
+ <section class="card"><h3><span class="no">1</span>문제</h3><p class="q">${B.q}</p>${ZV.figHTML?ZV.figHTML(pid,P,B):''}${ZV.changed(pid)?'<div class="small" style="margin-top:6px">※ 교사가 값을 바꾼 문항이에요 (정답이 기본값과 달라요)</div>':''}</section>
  <section class="card"><h3><span class="no">2</span>조건</h3><ul class="chips">${B.conds.map(c=>`<li>${c}</li>`).join('')}</ul></section>
  <section class="card"><h3><span class="no">3</span>답 넣는 법</h3><div class="fmt">${B.fmt.rule}<div class="ex">${B.fmt.ex}</div></div></section>
  <section class="card"><h3><span class="no">4</span>실험대</h3><ul class="steps" id="steps"></ul><div class="bench" id="bench"></div></section>
@@ -44,7 +44,7 @@ ZV.openPuzzle=function(pid){const R=ZV.RM[pid],P=ZV.getParams(pid),B=R.build(P),
  const a=$('#ans');if(a&&!st.solved)a.addEventListener('keydown',e=>{if(e.key==='Enter')submit();});};
 function submit(){if(!ZV.CUR)return;const id=ZV.CUR.id,st=ZV.rs(id);if(st.solved)return;const raw=$('#ans').value.trim(),res=ZV.judge(ZV.CUR.B,raw),fb=$('#fb');
  if(raw){st.tries++;st.inputs.push({t:Date.now(),v:raw,ok:res.ok});if(!res.ok)st.wrong.push(raw);}
- if(res.ok){st.solved=true;st.solvedAt=Date.now();ZV.CUR.step=ZV.CUR.B.steps.length;drawSteps();ZV.pending=id;ZV.save();
+ if(res.ok){st.solved=true;st.solvedAt=Date.now();st.lv=ZV.CUR.B.lv;ZV.CUR.step=ZV.CUR.B.steps.length;drawSteps();ZV.pending=id;ZV.save();
   fb.className='fb ok';fb.innerHTML='자물쇠가 열렸어요! 정답: <b>'+ZV.ansText(ZV.CUR.B.ans)+'</b>';$('#ans').disabled=true;
   $('#after').innerHTML=(ZV.solHTML?ZV.solHTML():'')+(ZV.CUR.B.after?`<div class="fmt" style="margin-top:10px">${ZV.CUR.B.after}</div>`:'')+`<p><button class="btn" data-act="pzClose" style="margin-top:12px">자물쇠를 열고 돌아가기</button></p>`;
   const sb=document.querySelector('[data-act=submit]');if(sb)sb.disabled=true;updHint();}
@@ -52,7 +52,7 @@ function submit(){if(!ZV.CUR)return;const id=ZV.CUR.id,st=ZV.rs(id);if(st.solved
 function closePuzzle(){pz.hidden=true;pz.innerHTML='';const p=ZV.pending;ZV.CUR=null;ZV.BS=null;ZV.pending=null;if(p)ZV.onSolved(p);else ZV.drawScene();}
 
 /* ---------- 메뉴 ---------- */
-function menuOpen(){const s=ZV.S.settings;ov.innerHTML=`<div class="ov"><div class="box"><h2>MENU</h2><div class="trow"><div>밝기 ${brightSeg()}</div><label><input type="checkbox" data-set="glow" ${s.glow?'checked':''}>눌러 볼 곳 반짝임</label><label><input type="checkbox" data-set="tension" ${s.tension!==false?'checked':''}>긴장감 연출</label></div><div class="trow"><div>${sndBtn()} ${musBtn()} ${fxBtn()}</div><label>음량 <input type="range" min="0" max="100" value="${Math.round((s.vol==null?.6:s.vol)*100)}" data-act="sndVol" style="width:150px"></label></div><div class="inrow"><button class="btn ghost sm" data-act="sndtest">소리 확인</button><button class="btn ghost sm" data-act="sfxTest">자물쇠 소리 확인</button><span class="small" data-audio-status>소리 상태: ${ZV.AUDIO.status()}</span></div><div class="inrow"><button class="btn" data-act="csvme">내 기록 CSV</button><button class="btn ghost" data-act="teacher">교사 설정</button><button class="btn ghost" data-act="home">처음으로</button><button class="btn ghost" data-act="close">닫기</button></div></div></div>`;}
+function menuOpen(){const s=ZV.S.settings;ov.innerHTML=`<div class="ov"><div class="box"><h2>MENU</h2>${lvMenu()}<div class="trow"><div>밝기 ${brightSeg()}</div><label><input type="checkbox" data-set="glow" ${s.glow?'checked':''}>눌러 볼 곳 반짝임</label><label><input type="checkbox" data-set="tension" ${s.tension!==false?'checked':''}>긴장감 연출</label></div><div class="trow"><div>${sndBtn()} ${musBtn()} ${fxBtn()}</div><label>음량 <input type="range" min="0" max="100" value="${Math.round((s.vol==null?.6:s.vol)*100)}" data-act="sndVol" style="width:150px"></label></div><div class="inrow"><button class="btn ghost sm" data-act="sndtest">소리 확인</button><button class="btn ghost sm" data-act="sfxTest">자물쇠 소리 확인</button><span class="small" data-audio-status>소리 상태: ${ZV.AUDIO.status()}</span></div><div class="inrow"><button class="btn" data-act="csvme">내 기록 CSV</button><button class="btn ghost" data-act="teacher">교사 설정</button><button class="btn ghost" data-act="home">처음으로</button><button class="btn ghost" data-act="close">닫기</button></div></div></div>`;}
 
 /* ---------- 엔딩 ---------- */
 /* 12차: 차시를 나눈 경우, 이번 차시 구역을 다 통과하면 "N차시 완료" 화면. 마지막 차시까지 7구역을 모두 풀면 원래의 탈출 엔딩. */
@@ -72,15 +72,15 @@ function syncPart(){const G=ZV.G(),P=ZV.part();if(G.part===P.key)return false;
  G.part=P.key;const L=ZV.stages();let i=L.findIndex(s=>!ZV.stageDone(s));if(i<0)i=L.length-1;G.si=i;G.items=[];G.sel=null;G.wall=0;ZV.save();return true;}
 
 /* ---------- 기록 CSV ---------- */
-function csvRows(names){const rows=[['이름','장','방','방 이름','주제','해결','시도','오답 입력','힌트 수','소요(초)','입력 기록','값 변경(정답 변동)']];
- for(const n of names){const p=ZV.S.profiles[n];if(!p)continue;ZV.allStages().forEach((s,si)=>ZV.stagePids(s).forEach((id,i)=>{const r=p.rooms[id]||{},R=ZV.RM[id];rows.push([n,s.ch,`${si+1}-${i+1}`,R.name,R.topic,r.solved?'Y':'N',r.tries||0,(r.wrong||[]).join(' | '),r.hints||0,r.secs||0,(r.inputs||[]).map(x=>x.v+(x.ok?'(정답)':'')).join(' | '),ZV.changed(id)?'Y':'N']);}));}return rows;}
+function csvRows(names){const rows=[['이름','장','방','방 이름','주제','해결','시도','오답 입력','힌트 수','소요(초)','입력 기록','값 변경(정답 변동)','난이도']];
+ for(const n of names){const p=ZV.S.profiles[n];if(!p)continue;ZV.allStages().forEach((s,si)=>ZV.stagePids(s).forEach((id,i)=>{const r=p.rooms[id]||{},R=ZV.RM[id];rows.push([n,s.ch,`${si+1}-${i+1}`,R.name,R.topic,r.solved?'Y':'N',r.tries||0,(r.wrong||[]).join(' | '),r.hints||0,r.secs||0,(r.inputs||[]).map(x=>x.v+(x.ok?'(정답)':'')).join(' | '),ZV.changed(id)?'Y':'N',ZV.LVNAME[r.lv||p.lv||2]]);}));}return rows;}
 /* 12차: 순위표 (이번 차시 구역 기준, 나누지 않았으면 전체) */
 function rankRows(){const ids=ZV.stages().flatMap(s=>ZV.stagePids(s)),P=ZV.part();
  const R=Object.keys(ZV.S.profiles).map(n=>{const p=ZV.S.profiles[n],rs=ids.map(id=>p.rooms[id]||{}),sum=k=>rs.reduce((a,r)=>a+(k==='wrong'?(r.wrong||[]).length:r[k]||0),0);
-  return{n,solved:rs.filter(r=>r.solved).length,total:ids.length,secs:sum('secs'),hints:sum('hints'),wrong:sum('wrong'),tries:sum('tries'),done:!!(p.partEnd&&p.partEnd[P.key])||(P.key==='all:1'&&!!p.finishedAt)};});
+  return{n,lv:ZV.LVNAME[p.lv||2],solved:rs.filter(r=>r.solved).length,total:ids.length,secs:sum('secs'),hints:sum('hints'),wrong:sum('wrong'),tries:sum('tries'),done:!!(p.partEnd&&p.partEnd[P.key])||(P.key==='all:1'&&!!p.finishedAt)};});
  R.sort((a,b)=>b.solved-a.solved||a.secs-b.secs||a.hints-b.hints||a.wrong-b.wrong);
  R.forEach((r,i)=>{const pv=R[i-1];r.rank=pv&&pv.solved===r.solved&&pv.secs===r.secs&&pv.hints===r.hints&&pv.wrong===r.wrong?pv.rank:i+1;});return R;}
-function dlRank(){const P=ZV.part(),rows=[['순위','이름','해결','문항 수','풀이 시간(초)','풀이 시간','힌트','오답','시도','차시 완료','기준']].concat(rankRows().map(r=>[r.rank,r.n,r.solved,r.total,r.secs,fmtT(r.secs),r.hints,r.wrong,r.tries,r.done?'Y':'N',P.of>1?`${P.no}차시(${P.name})`:'전체']));
+function dlRank(){const P=ZV.part(),rows=[['순위','이름','해결','문항 수','풀이 시간(초)','풀이 시간','힌트','오답','시도','차시 완료','기준','난이도']].concat(rankRows().map(r=>[r.rank,r.n,r.solved,r.total,r.secs,fmtT(r.secs),r.hints,r.wrong,r.tries,r.done?'Y':'N',P.of>1?`${P.no}차시(${P.name})`:'전체',r.lv]));
  dlRows(rows,`좀비연구실확통방탈출_순위표_${P.of>1?P.no+'차시_':''}${ZV.VER}차.csv`);}
 function dlRows(rows,fn){const t='﻿'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
 function dlCSV(names,fn){const t='﻿'+csvRows(names).map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
@@ -93,6 +93,7 @@ function teacher(){if(!TCH){ov.innerHTML=`<div class="ov"><div class="box"><h2>�
  <div class="trow"><label><input type="checkbox" data-set="lock" ${s.lock?'checked':''}>방(스테이지) 순서 잠금</label><label><input type="checkbox" data-set="showAns" ${s.showAns?'checked':''}>정답 표시(시연용)</label>
  <label>제한 시간(분, 0=없음) <input type="number" data-set="limitMin" min="0" max="180" value="${s.limitMin}"></label><label>힌트 대기(초) <input type="number" data-set="hintWait" min="0" max="300" value="${s.hintWait}"></label>
  <label>힌트 페널티(초) <input type="number" data-set="hintPenalty" min="0" max="600" value="${s.hintPenalty}"></label>
+ <label>난이도 <select data-set="lvFix" style="width:auto">${[[0,"학생이 고름"],[1,"하로 고정"],[2,"중으로 고정"],[3,"상으로 고정"]].map(([v,t])=>`<option value="${v}" ${+(s.lvFix||0)===v?"selected":""}>${t}</option>`).join("")}</select></label>
  <label>교육과정 <select data-set="cur" style="width:auto"><option value="2015" ${s.cur==='2015'?'selected':''}>2015 개정</option><option value="2022" ${s.cur==='2022'?'selected':''}>2022 개정</option></select></label>
  <label>PIN 변경 <input type="text" data-set="pin" maxlength="8" value="${esc(s.pin)}"></label></div>
  <h3>수업 나누기 <span class="small">(28문항을 한 번에 풀면 약 1시간 — 차시별로 나눠 진행)</span></h3>
@@ -111,7 +112,7 @@ function confirmBox(msg,act,data){ov.innerHTML=`<div class="ov"><div class="box"
 function afterClose(){ov.innerHTML='';TCH=false;if(ZV.screen==='title')titleScreen();else if(ZV.screen==='game'){if(ZV.prof()&&ZV.G().part!==ZV.part().key){resumeGame();return;}ZV.drawScene();ZV.drawInv();}}
 
 /* ---------- 이벤트 ---------- */
-function startGame(name){if(!ZV.S.profiles[name]){ZV.S.profiles[name]=ZV.newProfile({});ZV.S.cur=name;ZV.save();ZV.G().part=ZV.part().key;ZV.save();ZV.renderGame();ZV.dialog(ZV.PROLOGUE,()=>ZV.enterStage(0,true));return;}ZV.S.cur=name;ZV.save();resumeGame();}
+function startGame(name){if(ZV.S.profiles[name]&&ZV.lvTouched)ZV.S.profiles[name].lv=ZV.lvPick;if(!ZV.S.profiles[name]){ZV.S.profiles[name]=ZV.newProfile({});ZV.S.profiles[name].lv=ZV.lvPick||2;ZV.S.cur=name;ZV.save();ZV.G().part=ZV.part().key;ZV.save();ZV.renderGame();ZV.dialog(ZV.PROLOGUE,()=>ZV.enterStage(0,true));return;}ZV.S.cur=name;ZV.save();resumeGame();}
 function resumeGame(){const p=ZV.prof(),P=ZV.part(),moved=syncPart();if(ZV.allDone()&&p.partEnd&&p.partEnd[P.key]){ZV.showEnding();return;}
  if(ZV.allDone()&&!p.partEnd&&p.finishedAt){ZV.showEnding();return;}   /* 11차 이전에 탈출까지 마친 기록 */
  const G=ZV.G();G.sel=null;ZV.renderGame();const st=ZV.curStage();
@@ -119,14 +120,16 @@ function resumeGame(){const p=ZV.prof(),P=ZV.part(),moved=syncPart();if(ZV.allDo
  if(moved&&P.no>1)ZV.dialog(PARTSTART(P),go);else go();}
 const ACT={
  bright:t=>{setBright(+t.dataset.v);if(ZV.screen==='title')titleScreen();else if(ov.innerHTML.includes('MENU'))menuOpen();},
- pick:t=>{$('#nm').value=t.dataset.n;},
+ pick:t=>{$('#nm').value=t.dataset.n;const p=ZV.S.profiles[t.dataset.n];ZV.lvPick=(p&&p.lv)||2;ZV.lvTouched=false;const e=$('#lvs');if(e)e.innerHTML=lvSegIn();},
+ lvPick:t=>{ZV.lvPick=+t.dataset.v;ZV.lvTouched=true;const e=$('#lvs');if(e)e.innerHTML=lvSegIn();},
+ lvSet:t=>{const p=ZV.prof();if(p){p.lv=+t.dataset.v;ZV.save();}menuOpen();},
  start:()=>{const n=($('#nm').value||'').trim().slice(0,12);if(!n){$('#nm').focus();return;}startGame(n);},
  home:()=>{ZV.save();ov.innerHTML='';titleScreen();},
 
  backGame:()=>{ZV.renderGame();ZV.say('……다시 돌아왔다.');},
  prop:t=>ZV.tapProp(t.dataset.p),
  navL:()=>ZV.navWall(-1),navR:()=>ZV.navWall(1),narrTap:()=>ZV.narrTap(),dlgTap:()=>ZV.dlgTap(),
- itemTap:t=>{if(ZV.using||ZV.narrBusy())return;const id=t.dataset.i,G=ZV.G();if(G.sel&&G.sel!==id&&ZV.combine(G.sel,id))return;   /* 13차: 든 물건으로 다른 물건을 누르면 합치기 */
+ itemTap:t=>{if(ZV.using||ZV.narrBusy())return;const id=t.dataset.i,G=ZV.G();if(id==='memo'&&ZV.memoOpen){G.sel=null;ZV.drawInv();ZV.memoOpen();return;}   /* 16차: 쪽지는 눌러서 펼쳐 본다 */if(G.sel&&G.sel!==id&&ZV.combine(G.sel,id))return;   /* 13차: 든 물건으로 다른 물건을 누르면 합치기 */
   G.sel=G.sel===id?null:id;ZV.drawInv();const nj=ZV.jo(ZV.ITEM[id].n,'을','를');ZV.say(G.sel?`${nj} 열쇠고리에서 꺼내 들었다. ${ZV.itemDesc(id)}`:`${nj} 다시 열쇠고리에 걸었다.`);},
  introSnd:()=>{const v=$('#iv');if(!v)return;v.muted=!v.muted;if(v.paused)v.play().catch(()=>{});const b=$('#isnd');if(b)b.textContent=v.muted?'🔇 영상 소리 켜기':'🔊 영상 소리 끄기';},
  introPlay:()=>{const v=$('#iv');if(!v)return;v.play().then(()=>{const p=$('#iplay');if(p)p.hidden=true;}).catch(()=>{});},
@@ -183,3 +186,8 @@ ZV.titleScreen=titleScreen;
 window.__zv=ZV;
 introScreen();
 })();
+/* 16차: 난이도 고르기 (제목 화면 · MENU). 교사가 고정하면 고를 수 없음 */
+function lvSegIn(){const f=+(ZV.S.settings.lvFix||0);if(f)return`<p class="small">난이도: <b>${ZV.LVNAME[f]}</b> (선생님이 정함)</p>`;const v=ZV.lvPick||2;
+ return`<p class="lvseg"><span>난이도</span>${[1,2,3].map(i=>`<button class="btn sm ${v===i?'':'ghost'}" data-act="lvPick" data-v="${i}">${ZV.LVNAME[i]}</button>`).join('')}</p><p class="small">${['','하 · 기본 개념을 하나씩 확인하는 문제','중 · 교과서 수준의 문제','상 · 개념을 섞은 응용 문제'][v]}</p>`;}
+function lvMenu(){const f=+(ZV.S.settings.lvFix||0),v=ZV.lv();if(f)return`<p class="small">난이도: <b>${ZV.LVNAME[f]}</b> (선생님이 정함)</p>`;
+ return`<p class="lvseg"><span>난이도</span>${[1,2,3].map(i=>`<button class="btn sm ${v===i?'':'ghost'}" data-act="lvSet" data-v="${i}">${ZV.LVNAME[i]}</button>`).join('')}</p><p class="small">바꾸면 아직 풀지 않은 자물쇠부터 적용돼요.</p>`;}

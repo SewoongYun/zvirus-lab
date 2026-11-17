@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050805">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<title>좀비바이러스 연구실 · 확통 방탈출 15차</title>
+<title>좀비바이러스 연구실 · 확통 방탈출 16차</title>
 <style>
 :root{--bg:#070b08;--card:#e2e9e0;--ink:#101a14;--mut:#44564a;--line:#8da08f;--g:#2f7d3a;--g2:#1b4d24;--acid:#e6f27c;--warn:#d98a1c;--bad:#d23f3f;--soft:#cfd9cd;--gold:#ffd84a;--tox:#7be04a;--sb:1;--vg:.5;
   --font:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','Segoe UI',system-ui,sans-serif}
@@ -337,15 +337,31 @@ b.n,.q b{color:#7a3a00;background:#ffe98a;border-radius:3px;padding:0 4px}
 .sol ol{margin:8px 0 6px 22px;padding:0;line-height:1.65;font-size:15px}
 .sol li{margin:3px 0}
 .solans{font-size:15px;border-top:1px dashed var(--line);padding-top:6px}
+/* 16차: 보관함 잠금 · 쪽지 펼치기 · 파스칼 삼각형 */
+.dial{display:flex;gap:14px;justify-content:center;margin:8px 0}.dial>div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dial span{font-size:34px;font-weight:900;color:#ffd84a;background:#0b140e;border:2px solid #2f7d3a;border-radius:8px;width:54px;text-align:center;font-family:monospace}
+.kpg.arw{grid-template-columns:repeat(4,1fr)}.kpg.arw .kpb{font-size:24px}
+.scanb{display:block;margin:10px auto;position:relative;width:150px;height:150px;border-radius:50%;border:3px solid #2f7d3a;background:radial-gradient(circle,#13301c,#050b07);color:#7be04a;font-size:46px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.scanb span{display:block;font-size:13px;font-weight:800;margin-top:4px}.scanb i{position:absolute;left:0;bottom:0;height:6px;width:0;background:#7be04a;box-shadow:0 0 10px #7be04a}
+.paper.unf{animation:unf .6s ease-out;transform-origin:50% 0}@keyframes unf{0%{transform:perspective(700px) rotateX(-85deg) scaleY(.3);opacity:.2}60%{transform:perspective(700px) rotateX(12deg)}100%{transform:rotate(-.6deg)}}
+.paper .btn.sm{padding:2px 8px;min-height:30px;font-size:12px;vertical-align:1px}
+.pas{overflow-x:auto}.pr{justify-content:safe center}.pr .pc{flex:0 1 34px;min-width:22px;padding:3px 0}
+@media (max-width:420px){.pr .pc{min-height:30px;font-size:11px}}
+/* 16차: 난이도 */
+.lvseg{display:flex;gap:6px;justify-content:center;align-items:center;margin:8px 0 2px}.lvseg span{font-weight:800;margin-right:4px}
+.figw{margin:10px 0 2px;background:#fbfaf3;border:1px solid var(--line);border-radius:8px;padding:6px}.fig{display:block;width:100%;max-width:440px;height:auto;margin:auto;font-family:inherit}
+.pill.lvp{background:#2f7d3a;color:#fff}.pill.lvp.lv1{background:#4a8fd0}.pill.lvp.lv3{background:#c0392b}
 </style>
 </head>
 <body class="b1">
 <div id="app"></div><div id="pz" class="pz" hidden></div><div id="ov"></div>
 <script src="js/core.js"></script>
 <script src="js/puzzles.js"></script>
+<script src="js/levels.js"></script>
 <script src="js/benches.js"></script>
 <script src="js/bench3d.js"></script>
 <script src="js/sols.js"></script>
+<script src="js/figs.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/imgs.js"></script>
 <script src="js/scenes.js"></script>
