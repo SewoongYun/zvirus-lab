@@ -1,4 +1,4 @@
-/* 좀비바이러스 연구실 — 장면(이미지 배경, 폰 세로 3:4)·스테이지·무전 대화·아이템·MAP (7차)
+/* 좀비바이러스 연구실 — 장면(이미지 배경, 폰 세로 3:4)·스테이지·무전 대화·아이템·MAP (7차~17차)
    · 배경 그림은 img 폴더, 눌러 볼 곳 좌표는 js/imgs.js. 이 파일은 그 위에 문 표시등·손전등·빛 번짐 같은 "변하는 것"만 겹쳐 그린다. */
 (function(){
 'use strict';
@@ -40,7 +40,7 @@ const EVENTS={
  s2:{when:'solved2',fx:'glitch',lines:['꺼져 있던 서버 모니터 하나가 지지직 켜졌다. 녹화 기록이 재생된다.',['rec','……기록 1347. Z-Virus 감염체가 규칙적인 패턴에 반응한다. 무작위가 아니다. 확률로 읽힌다.'],['rec','그래서 보안 장치를 수학으로 잠갔다. 감염체는 계산을 하지 못하니까.'],['dojin','소장님 목소리……. 이래서 자물쇠가 전부 수학이었군.']]},
  s3:{when:'wall2',fx:'shake',sfx:'door',lines:['쾅!',['zomb','그르르…… 크아아악!'],['dojin','……!! 유리 너머에서 감염자가 유리를 두드리고 있어!'],['yeon','괜찮아요?! 관찰실 유리는 강화유리예요. 버틸 거예요……. 아마도.'],['dojin','"아마도"라니……. 빨리 풀고 나가자.']]},
  s4:{when:'solved2',fx:'glitch',lines:['검사 장비 뒤 사물함에서 덜컹, 소리가 났다.',['minjun','쏘, 쏘지 마세요! 사람이에요! 저 감염 안 됐어요!'],['dojin','생존자……? 이름이 뭐죠?'],['minjun','인턴 연구원 민준이에요. 봉쇄될 때 여기 숨어 있었어요. 다리를 다쳐서 더는 못 걸어요.'],['minjun','대신…… 아래층 구조는 제가 알아요. 무전 채널을 맞춰 둘게요. 길이 막히면 알려 드릴게요.'],['yeon','민준 씨, 들려요? 통제실 서연이에요. 거기 그대로 있어요. 구조대가 갈 거예요.']]},
- s5:{when:'enter',fx:'dark',lines:['……파직. 전등이 한꺼번에 나갔다.',['boss','전력 계통이 나갔군. 그 층 비상 전원은 보안 자물쇠와 묶여 있네. 자물쇠를 모두 풀면 불이 다시 들어올 걸세.'],['dojin','어둠 속에서 뭔가가 움직였어……. 기분 탓이겠지.'],['dojin','손전등부터 찾자. 정면 책상 근처에 있었던 것 같아.']]},
+ s5:{when:'enter',fx:'dark',lines:['……파직. 전등이 한꺼번에 나갔다.',['boss','전력 계통이 나갔군. 그 층 비상 전원은 보안 자물쇠와 묶여 있네. 자물쇠를 모두 풀면 불이 다시 들어올 걸세.'],['dojin','어둠 속에서 뭔가가 움직였어……. 기분 탓이겠지.'],['dojin','허리춤의 손전등을 켰다. ……불빛이 닿는 곳만 겨우 보이는군.']]},
  s6:{when:'solved3',fx:'glitch',lines:[['yeon','도진 씨…… 통제실 문을 누가…… 두드려요……. 지지직……'],['boss','서연, 뒤로 물러나! 격벽 닫아!'],['dojin','서연 씨? 소장님?! 대답해요!'],'……잠시 뒤, 무전이 다시 이어졌다.',['yeon','……괜찮아요. 격벽이 버텼어요. 하지만 시간이 별로 없어요. 서둘러 주세요!']]},
  s7:{when:'enter',fx:'shake',sfx:'door',lines:[['minjun','도진 씨! 위층 계단으로 감염자들이 내려가고 있어요! 합성실 문을 꼭 닫고 하세요!'],['dojin','민준 씨는요?'],['minjun','저는 사물함 안이라 괜찮아요. 해독제만 완성되면 다 같이 나갈 수 있어요!'],['dojin','……알았어요. 마지막이다.']]}};
 STAGES.forEach(st=>{st.ev=EVENTS[st.id];});
@@ -94,7 +94,7 @@ const ITEM={lamp:{n:'손전등',d:'허리에 찬 손전등. 가지고 있으면 
  cutter:{n:'절단기',d:'쇠사슬도 끊을 수 있을 것 같다. 들고 문을 눌러 보자.'},
  chip:{n:'데이터 칩',d:'분석 화면에 꽂는 데이터 칩. 들고 정면의 대형 화면을 눌러 보자.'},
  serum:{n:'해독제 원액',d:'합성 탱크에 부을 원액. 들고 정면의 탱크를 눌러 보자.'},
- antidote:{n:'완성된 해독제',d:'초록빛으로 빛나는 해독제. 들고 출구 문을 눌러 인증하자.'}};
+ antidote:{n:'완성된 해독제',d:'초록빛으로 빛나는 해독제. 들고 정면의 보안문을 눌러 인증하자.'}};
 /* 시료병 A~E (4구역): 라벨 = 그 자물쇠 문항의 확률 */
 const VCOL=['#e0584a','#4aa3e0','#e8d04a','#b07be0','#e6f0ea'],VL='ABCDE';
 VL.split('').forEach((L,i)=>{ITEM['v'+i]={n:'시료병 '+L,d:()=>`라벨: 감염 확률 ${vialP(ZV.curStage(),i).t}. 분석기에는 확률이 낮은 것부터 꽂아야 한다.`};});
@@ -130,15 +130,29 @@ ZV.doorOpen=st=>{const F=ZV.G().flags,m=ZV.mech(st);if(F['door:'+st.id])return t
 /* 이전 차수 기록(조각이 자동으로 끼워지던 방식)이나 MAP 이동으로 조각이 모자라 막히지 않게: 다 푼 방인데 들고 있는 조각으로도 못 채우면 채운 것으로 본다 */
 ZV.insFix=function(st){const G=ZV.G(),need=ZV.pieceNeed(st),ins=ZV.pieceIns(st);if(ZV.stageDone(st)&&ins<need&&cntItem('piece')<need-ins){G.flags['ins:'+st.id]=need;ZV.save();}};
 /* 13차: 12차 이하 기록 이어하기 — 예전 방식으로 문까지 연 방은 연 것으로, 풀었지만 새 물건을 못 받은 자물쇠는 새 물건을 준다. 예전 열쇠·조각은 (한 번만) 정리 */
-ZV.fixStage=function(st){const G=ZV.G(),F=G.flags,m=ZV.mech(st),pids=ZV.stagePids(st),id=st.id;let ch=false;
- if(m==='classic'){ZV.insFix(st);pids.forEach(p=>{if(ZV.isSolved(p)&&!F['rw:'+p]){F['rw:'+p]=1;ch=true;}});}
- else{const oldNeed=pids.length-(pids.length>=3?1:0);if(!F['door:'+id]&&ZV.stageDone(st)&&(F['ins:'+id]||0)>=oldNeed){F['door:'+id]=1;ch=true;}
-  if(!F.v13){const n0=G.items.length;G.items=G.items.filter(x=>x!=='key'&&x!=='piece');if(G.items.length!==n0)ch=true;if(G.sel&&!G.items.includes(G.sel))G.sel=null;}
-  pids.forEach(p=>{if(ZV.isSolved(p)&&!F['rw:'+p]){if(F['door:'+id])F['rw:'+p]=1;else grant(st,p);ch=true;}});}
- if(!F.v13){F.v13=1;ch=true;}
- if(ch)ZV.save();};
+ZV.fixStage=function(st){const G=ZV.G(),F=G.flags,m=ZV.mech(st),pids=ZV.stagePids(st),id=st.id;
+ if(m!=='classic'){const oldNeed=pids.length-(pids.length>=3?1:0);if(!F['door:'+id]&&ZV.stageDone(st)&&(F['ins:'+id]||0)>=oldNeed)F['door:'+id]=1;}
+ pids.forEach(p=>{if(ZV.isSolved(p))F['rw:'+p]=1;});F.v13=1;
+ /* 17차: 열쇠고리를 지금 상태에 맞게 다시 맞춘다 (순서만 다른 경우는 그대로 둠) */
+ const ex=expectItems(st);if(ex.slice().sort().join()!==G.items.slice().sort().join())G.items=ex;
+ if(G.sel&&!G.items.includes(G.sel))G.sel=null;ZV.save();};
+/* 17차: 열쇠고리(가진 물건)는 '푼 자물쇠 − 이미 쓴 물건'으로 언제든 다시 계산할 수 있다.
+   정답을 맞힌 직후 새로고침·탭이 꺼짐 / MAP 으로 다른 구역에 다녀옴 / 교사가 차시를 바꿈 → 물건이 사라져 진행이 막히던 문제를 막는다 */
+function expectItems(st){const G=ZV.G(),F=G.flags,m=ZV.mech(st),pids=ZV.stagePids(st),id=st.id,n=pids.length,sc=solvedCount(st),out=[];
+ const add=(x,k)=>{for(let i=0;i<k;i++)out.push(x);};
+ if(F['door:'+id])return out;
+ if(m==='classic'){const W=ZV.wallsFor(st),dk=!!(W.hasKey&&W.pidOf.desk&&ZV.isSolved(W.pidOf.desk));
+  if(dk&&!F['chest:'+id]&&!(W.pidOf.chest&&ZV.isSolved(W.pidOf.chest)))out.push('key');
+  add('piece',Math.max(0,sc-(dk?1:0)-ZV.pieceIns(st)));}
+ else if(m==='code'){if(sc)out.push('memo');}
+ else if(m==='power'){if(!F['pow:'+id])add('fuse',Math.max(0,sc-Math.min(F['fz:'+id]||0,n)));}
+ else if(m==='order'){const ins=Array.isArray(F['ord:'+id])?F['ord:'+id]:[];pids.forEach((p,i)=>{if(ZV.isSolved(p)&&!ins.includes(i))out.push('v'+i);});}
+ else if(m==='dark'){if(!F['chain:'+id]){if(n===1){if(sc)out.push('cutter');}else if(G.items.includes('cutter'))out.push('cutter');else{if(sc>=1)out.push('blade');if(sc>=2)out.push('grip');}}}
+ else if(m==='lever'){if(!F['scr:'+id])add('chip',Math.max(0,sc-Math.min(F['chip:'+id]||0,n)));}
+ else if(m==='brew'){if(F['brew:'+id])out.push('antidote');else add('serum',Math.max(0,sc-Math.min(F['srm:'+id]||0,n)));}
+ return out;}
 /* 자물쇠를 풀면 받는 것 (구역마다 다름). 받은 자물쇠는 'rw:' 표시 → 다시 주지 않음. 돌려주는 값 = 나레이션 줄 */
-const STORY5=['바닥에 떨어진 환자 기록: "피험자 12번 — 잠복기 평균 3.2일. 밤사이 결박이 풀린 채 사라짐."','찢어진 기록지: "치사율이 아니라 전염률이 문제다. 한 명이 평균 몇 명을 감염시키는가……."','손으로 쓴 메모: "분포를 알면 막을 수 있다. 우리에겐 시간이 없을 뿐." — 한 소장'];
+const STORY5=['바닥에 떨어진 환자 기록: "피험자 12번 — H-12 투여 3일째, 이상 반응. 밤사이 결박이 풀린 채 사라짐."','찢어진 기록지: "치사율이 아니라 전염률이 문제다. 한 명이 평균 몇 명을 감염시키는가……."','손으로 쓴 메모: "분포를 알면 막을 수 있다. 우리에겐 시간이 없을 뿐." — 한 소장'];
 function grant(st,pid){const G=ZV.G(),F=G.flags,m=ZV.mech(st),W=ZV.wallsFor(st),role=Object.keys(W.pidOf).find(r=>W.pidOf[r]===pid),pids=ZV.stagePids(st),idx=pids.indexOf(pid);
  const prev=pids.filter(p=>p!==pid&&F['rw:'+p]).length;F['rw:'+pid]=1;
  if(m==='classic'){if(role==='desk'&&W.hasKey){addItem('key');return['서랍 안에서 작은 놋쇠 열쇠를 찾았다. 허리춤 열쇠고리에 걸었다.',['dojin','오른쪽 벽의 철제 보관함 열쇠일 거야.']];}addItem('piece');return['해독제 앰플 조각을 손에 넣었다. 열쇠고리 주머니에 넣었다.'];}
@@ -314,7 +328,8 @@ ZV.renderGame=function(){ZV.screen='game';ZV.applyBody&&ZV.applyBody();const st=
 addEventListener('resize',()=>{if(ZV.screen==='game')ZV.drawScene();});
 ZV.enterStage=function(i,first){const G=ZV.G();G.si=i;G.wall=0;if(first)G.items=[];G.sel=null;ZV.save();ZV.renderGame();const st=ZV.curStage();
  if(!G.seen[st.id]){G.seen[st.id]=1;ZV.save();ZV.say(st.intro,()=>ZV.evCheck('enter'));}else ZV.say(`${st.name}. 문을 열려면 이 방의 자물쇠를 모두 풀어야 한다.`);};
-ZV.navWall=function(d){if(ZV.narrBusy())return;const G=ZV.G();G.wall=(G.wall+d+3)%3;ZV.save();ZV.drawScene();ZV.evCheck('wall'+G.wall);};
+ZV.navWall=function(d){if(ZV.narrBusy()){ZV.narrTap();return;}if(ZV.using)return;   /* 17차: 글이 남아 있으면 화살표로도 다음 줄로 넘어간다 (예전엔 아무 반응이 없었음) */
+ const G=ZV.G();G.wall=(G.wall+d+3)%3;ZV.save();ZV.drawScene();ZV.evCheck('wall'+G.wall);};
 /* 12차: 방마다 한 번 일어나는 사건 (EVENTS). 일어났으면 true */
 ZV.evCheck=function(kind){const st=ZV.curStage(),G=ZV.G(),ev=st&&st.ev;if(!ev||G.flags['ev:'+st.id]||ZV.screen!=='game')return false;
  let ok=kind===ev.when;if(!ok&&kind==='solved'&&/^solved\d$/.test(ev.when))ok=ZV.stagePids(st).filter(ZV.isSolved).length>=+ev.when.slice(6);
@@ -397,9 +412,9 @@ function tapDoor(c){const{st,G,sel,hx,hy}=c,m=ZV.mech(st),F=G.flags,id=st.id,n=n
  if(m==='lever'){if(sel){c.wrongUse();return;}
   if(!F['scr:'+id]){ZV.say(['문에 레버 네 개(①~④)가 달려 있다. 위·아래로 맞춰야 열리는 모양이다.',['dojin','어떻게 맞춰야 할지 모르겠어. 저 대형 화면에 데이터 칩을 넣으면 단서가 뜨지 않을까?']]);return;}
   lvDraw();return;}
- if(m==='brew'){if(sel==='antidote'){ZV.using=true;ZV.fxUse('antidote',hx+c.hot[2]*.32,hy,()=>{ZV.using=false;delItem('antidote');G.sel=null;openNow(st,['해독제를 인증 장치에 댔다. 삑— "해독제 확인. 출구 개방."','철컹— 마지막 출구가 열렸다!',['dojin','……드디어. 나가자!']]);});return;}
+ if(m==='brew'){if(sel==='antidote'){ZV.using=true;ZV.fxUse('antidote',hx+c.hot[2]*.32,hy,()=>{ZV.using=false;delItem('antidote');G.sel=null;openNow(st,['해독제를 인증 장치에 댔다. 삑— "해독제 확인."','철컹— 합성실 보안문이 열렸다. 통로 끝에서 출구 단말이 깜빡이고 있다.',['dojin','……저 단말만 지나면 지상이다.']]);});return;}
   if(sel){c.wrongUse();return;}
-  ZV.say(['출구 보안문. 옆에 인증 장치가 있다. "완성된 해독제를 대시오."',['dojin',F['brew:'+id]?'해독제는 열쇠고리에 있어. 골라 들고 문을 누르자.':'먼저 정면의 합성 탱크에서 해독제를 만들어야 해.']]);if(hasItem('antidote'))blinkSlot('antidote');return;}}
+  ZV.say(['합성실 보안문. 옆에 인증 장치가 있다. "완성된 해독제를 대시오."',['dojin',F['brew:'+id]?'해독제는 열쇠고리에 있어. 골라 들고 문을 누르자.':'먼저 정면의 합성 탱크에서 해독제를 만들어야 해.']]);if(hasItem('antidote'))blinkSlot('antidote');return;}}
 /* 배전반 · 대형 화면 · 합성 탱크: 모은 물건을 넣는다 (가진 만큼 한 번에) */
 function fillTgt(c,tok,key,onFull,put){const{st,G,sel,hx,hy}=c,F=G.flags,n=nOf(st),have=Math.min(F[key+st.id]||0,n);
  const k=Math.min(cntItem(tok),n-have);ZV.using=true;ZV.fxUse(tok,hx,hy,()=>{ZV.using=false;for(let i=0;i<k;i++)delItem(tok);G.sel=null;F[key+st.id]=have+k;ZV.save();ZV.drawScene();ZV.drawInv();if(have+k>=n)onFull();else ZV.say(put(have+k,n));});}
@@ -417,7 +432,7 @@ function tapTarget(c){const{st,G,sel}=c,m=ZV.mech(st),F=G.flags,id=st.id,n=nOf(s
  if(m==='brew'){const k=Math.min(F['srm:'+id]||0,n);
   if(sel==='serum'&&k<n){fillTgt(c,'serum','srm:',()=>{ZV.say(['원액을 모두 부었다. 탱크가 부글부글 끓기 시작한다.',['dojin','합성 준비 완료. 탱크를 한 번 더 눌러 합성을 시작하자.']]);},(k2,n2)=>[`원액을 부었다. (${k2}/${n2})`,['dojin','아직 모자라. 남은 자물쇠에서 원액을 더 찾자.']]);return;}
   if(sel){c.wrongUse();return;}
-  if(k>=n&&!F['brew:'+id]){F['brew:'+id]=1;addItem('antidote');ZV.save();glitch();ZV.AUDIO&&ZV.AUDIO.sfx('power');ZV.drawScene();ZV.drawInv();ZV.say(['합성 버튼을 눌렀다. 탱크 속 용액이 초록빛으로 번쩍였다!','완성된 해독제를 얻었다!',['dojin','이걸 출구 인증 장치에 대면 돼.']]);return;}
+  if(k>=n&&!F['brew:'+id]){F['brew:'+id]=1;addItem('antidote');ZV.save();glitch();ZV.AUDIO&&ZV.AUDIO.sfx('power');ZV.drawScene();ZV.drawInv();ZV.say(['합성 버튼을 눌렀다. 탱크 속 용액이 초록빛으로 번쩍였다!','완성된 해독제를 얻었다!',['dojin','이걸 보안문의 인증 장치에 대면 돼.']]);return;}
   if(F['brew:'+id]){ZV.say('합성은 끝났다. 탱크가 조용히 식어 가고 있다.');return;}
   ZV.say([`${nm}. 원액 ${n}병 중 ${k}병이 들어 있다.`,['dojin',hasItem('serum')?'열쇠고리에서 원액을 골라 들고 탱크를 누르자.':'원액은 자물쇠 안에 있을 거야.']]);if(hasItem('serum'))blinkSlot('serum');return;}}
 /* ---------- 키패드 · 분석 화면 · 레버 창 ---------- */

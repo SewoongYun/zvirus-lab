@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050805">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<title>좀비바이러스 연구실 · 확통 방탈출 16차</title>
+<title>좀비바이러스 연구실 · 확통 방탈출 17차</title>
 <style>
 :root{--bg:#070b08;--card:#e2e9e0;--ink:#101a14;--mut:#44564a;--line:#8da08f;--g:#2f7d3a;--g2:#1b4d24;--acid:#e6f27c;--warn:#d98a1c;--bad:#d23f3f;--soft:#cfd9cd;--gold:#ffd84a;--tox:#7be04a;--sb:1;--vg:.5;
   --font:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','Segoe UI',system-ui,sans-serif}
@@ -351,6 +351,31 @@ b.n,.q b{color:#7a3a00;background:#ffe98a;border-radius:3px;padding:0 4px}
 .lvseg{display:flex;gap:6px;justify-content:center;align-items:center;margin:8px 0 2px}.lvseg span{font-weight:800;margin-right:4px}
 .figw{margin:10px 0 2px;background:#fbfaf3;border:1px solid var(--line);border-radius:8px;padding:6px}.fig{display:block;width:100%;max-width:440px;height:auto;margin:auto;font-family:inherit}
 .pill.lvp{background:#2f7d3a;color:#fff}.pill.lvp.lv1{background:#4a8fd0}.pill.lvp.lv3{background:#c0392b}
+/* 17차: 화면 전환·카메라 · 정답/오답 손맛 · 추격 게이지 (js/fx.js) */
+#scene{transform:scale(1.035) translate(calc(var(--px,0)*-.8%),calc(var(--py,0)*-.6%));transition:transform .35s ease-out}
+.frame.sl-r #scene{animation:slr .32s ease-out}.frame.sl-l #scene{animation:sll .32s ease-out}
+@keyframes slr{from{transform:scale(1.035) translateX(7%);opacity:.2}}@keyframes sll{from{transform:scale(1.035) translateX(-7%);opacity:.2}}
+.frame.arrive #scene{animation:arr .62s ease-out}@keyframes arr{from{transform:scale(1.1);opacity:0}}
+.lock.jbad{animation:jbad .42s linear}.lock.jbad input{border-color:var(--bad);box-shadow:0 0 0 3px rgba(210,63,63,.3)}
+@keyframes jbad{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.lock.jok input{animation:jok .9s ease-out}@keyframes jok{0%{box-shadow:0 0 0 0 rgba(123,224,74,.9)}100%{box-shadow:0 0 0 24px rgba(123,224,74,0)}}
+.okico{width:26px;height:26px;vertical-align:-6px;margin-right:6px;overflow:visible}.okico .sh{transform-origin:16.5px 11px;animation:oksh .55s .12s ease-out both}
+@keyframes oksh{from{transform:none}to{transform:translateY(-2.2px) rotate(32deg)}}
+.chase{position:absolute;left:6px;top:46px;z-index:6;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);border:1px solid #2f5a38;padding:2px 6px;pointer-events:none}
+.chase[hidden]{display:none}.chase span{font-size:11px;font-weight:700;letter-spacing:.04em;color:#9fc29e}
+.chase i{display:block;width:74px;height:8px;background:#0c140e;border:1px solid #2f5a38}
+.chase b{display:block;height:100%;background:#7be04a;transition:width .9s linear,background-color .6s;-webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 7.4px);mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 7.4px)}
+.chase[data-lv="1"] b{background:#ffd84a}.chase[data-lv="2"] b,.chase[data-lv="3"] b{background:#e0584a}
+.chase[data-lv="2"] span,.chase[data-lv="3"] span{color:#ff8a80}.chase[data-lv="3"]{border-color:#e0584a}.chase[data-lv="3"] span{animation:chbl 1.2s ease-in-out infinite}@keyframes chbl{50%{opacity:.45}}
+.chase.drop b{transition:width .6s ease-out}.chase.drop{border-color:#7be04a}
+.frame.ch-hot .tens{animation:tnb 3.4s ease-in-out infinite}.frame.ch-max .tens{animation:tnb 1.9s ease-in-out infinite}
+.chasep{position:fixed;left:0;right:0;top:0;height:4px;z-index:62;background:#0c140e;pointer-events:none}.chasep[hidden]{display:none}
+.chasep b{display:block;height:100%;background:#7be04a;transition:width .9s linear,background-color .6s}.chasep[data-lv="1"] b{background:#ffd84a}.chasep[data-lv="2"] b,.chasep[data-lv="3"] b{background:#e0584a}
+/* 좁은 화면: 문제 창 머리글이 두 줄로 밀려 경과 시간이 본문을 가리던 것 → 한 줄에 맞춤 */
+@media (max-width:480px){.top{flex-wrap:nowrap;gap:6px}.top h1{min-width:0;font-size:17px;line-height:1.25}.top .btn.sm{padding:5px 8px;white-space:nowrap}.top .pill{padding:1px 8px;font-size:12px}}
+/* 좁은 화면: 위쪽 단추 줄에서 '1장' 표시가 경과 시간과 겹치던 것 → 게이지 줄 오른쪽으로 내림 */
+@media (max-width:480px){.hud.tl #chn{position:absolute;left:164px;top:40px;white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){#scene{transform:none;transition:none}.chase[data-lv="3"] span{animation:none}.frame.ch-hot .tens,.frame.ch-max .tens{animation:none;opacity:.2}}
 </style>
 </head>
 <body class="b1">
@@ -366,6 +391,7 @@ b.n,.q b{color:#7a3a00;background:#ffe98a;border-radius:3px;padding:0 4px}
 <script src="js/imgs.js"></script>
 <script src="js/scenes.js"></script>
 <script src="js/story.js"></script>
+<script src="js/fx.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

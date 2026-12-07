@@ -69,12 +69,13 @@ let R=null;
 function dieSet(k,v){const el=$('#dc'+k);if(!el)return;const[rx,rz]=TOP[v];R.k++;el.style.transform=`rotateY(${360*R.k+90*Math.floor(rnd()*4)}deg) rotateX(${rx+360*R.k}deg) rotateZ(${rz}deg)`;}
 function diceInfo(b){const el=$('#d3I');if(!el||!R)return;const L=R.last;let h=L?`주사위 1: <b>${L[0]}</b> · 주사위 2: <b>${L[1]}</b> → 합 <b>${L[0]+L[1]}</b>, 곱 <b>${L[0]*L[1]}</b><br>`:'[굴리기]를 눌러 주사위 두 개를 던져 보세요. 표에서 나온 칸에 금색 테두리가 생겨요.<br>';
  if(R.n)h+=b.mode==='union'?`${R.n}번 던짐 · A 또는 B가 일어난 횟수 <b>${R.h}</b>번 (상대도수 ${(R.h/R.n).toFixed(2)})`:
-  `${R.n}번 던짐 · 합이 ${b.s}인 경우 <b>${R.c}</b>번`+(R.c?` · 그중 둘 다 짝수 <b>${R.h}</b>번 (상대도수 ${(R.h/R.c).toFixed(2)})`:'');
+  b.only?`${R.n}번 던짐 · 합이 ${b.s}인 경우 <b>${R.c}</b>번 (상대도수 ${(R.c/R.n).toFixed(2)})`:
+  `${R.n}번 던짐 · ${b.alt?'적어도 한 눈이 짝수':`합이 ${b.s}`}인 경우 <b>${R.c}</b>번`+(R.c?` · 그중 ${b.alt?`합이 ${b.s}`:'둘 다 짝수'} <b>${R.h}</b>번 (상대도수 ${(R.h/R.c).toFixed(2)})`:'');
  el.innerHTML=h;}
 function diceMark(){const g=$('#d36');if(!g||!R||!R.last)return;const c=g.children[7+(R.last[0]-1)*7+R.last[1]];if(c)c.classList.add('hit3');}
 function diceRoll(t){const b=ZV.CUR.B.bench,k=+t.dataset.k;if(!R)return;let i,j;
  for(let r=0;r<k;r++){i=1+Math.floor(rnd()*6);j=1+Math.floor(rnd()*6);R.n++;
-  if(b.mode==='union'){if((i+j)%4===0||(i%2===1&&j%2===1))R.h++;}else if(i+j===b.s){R.c++;if(i%2===0&&j%2===0)R.h++;}}
+  if(b.mode==='union'){if((i+j)%4===0||(i%2===1&&j%2===1))R.h++;}else if(b.alt){if(i%2===0||j%2===0){R.c++;if(i+j===b.s)R.h++;}}else if(i+j===b.s){R.c++;if(i%2===0&&j%2===0)R.h++;}}
  R.last=[i,j];dieSet(1,i);dieSet(2,j);sfx('knock');B.dice.draw(b);diceInfo(b);}
 A.d3Roll=diceRoll;
 {const d=B.dice,h0=d.html,i0=d.init,d0=d.draw;
@@ -86,6 +87,8 @@ A.d3Roll=diceRoll;
 /* ---- 2. 3D 시료 주머니 (c4a) ---- */
 let J=null;
 const isJar=()=>ZV.CUR&&ZV.CUR.id==='c4a';
+/* 17차: 난이도별 주머니 — rep=복원(하), diff=두 색이 다름(상), 없음=둘 다 빨강(중) */
+const jMode=()=>(ZV.CUR&&ZV.CUR.B.bench.jar)||'',jHit=D=>jMode()==='diff'?D[0]!==D[1]:D[0]==='r'&&D[1]==='r',jLab=()=>jMode()==='diff'?'두 색이 다름':'둘 다 빨강';
 function jarNew(){const{a,b}=ZV.CUR.P,pos=[];for(let y=0;y<2;y++)for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)pos.push([x*36+(y?8:0),-15-y*29,z*36+(y?-8:0)]);
  const cs=[...Array(a).fill('r'),...Array(b).fill('b')];for(let i=cs.length-1;i>0;i--){const k=Math.floor(rnd()*(i+1));[cs[i],cs[k]]=[cs[k],cs[i]];}
  J.balls=cs.map((c,i)=>({c,p:pos[i%pos.length],out:false}));J.drawn=[];}
@@ -96,18 +99,19 @@ function jarDraw(){const w=$('#j3w');if(!w||!J)return;const S=62,Hh=74;
  jarInfo();}
 function jarInfo(){const el=$('#j3I');if(!el||!J)return;const{a,b}=ZV.CUR.P,D=J.drawn,nm=c=>`<span class="jdot ${c}"></span>${c==='r'?'빨강':'파랑'}`,r=J.balls.filter(o=>!o.out&&o.c==='r').length,bl=J.balls.filter(o=>!o.out&&o.c==='b').length;
  let h=D.length===0?`주머니 안: 빨강 <b>${a}</b>개 · 파랑 <b>${b}</b>개 (전체 ${a+b}개)`:
-  D.length===1?`첫 번째: ${nm(D[0])} → 남은 시료: 빨강 <b>${r}</b>개 · 파랑 <b>${bl}</b>개 (전체 <b>${r+bl}</b>개)`:
-  `첫 번째 ${nm(D[0])}, 두 번째 ${nm(D[1])} → 둘 다 빨강 <b>${D[0]==='r'&&D[1]==='r'?'○':'×'}</b>`;
- if(J.t)h+=`<br>2개 꺼내기 ${J.t}회 · 둘 다 빨강 <b>${J.h}</b>회 (상대도수 ${(J.h/J.t).toFixed(2)})`;
+  D.length===1?(jMode()==='rep'?`첫 번째: ${nm(D[0])} → <b>다시 넣으면</b> 주머니 안은 그대로 빨강 <b>${a}</b>개 · 파랑 <b>${b}</b>개 (전체 <b>${a+b}</b>개)`:`첫 번째: ${nm(D[0])} → 남은 시료: 빨강 <b>${r}</b>개 · 파랑 <b>${bl}</b>개 (전체 <b>${r+bl}</b>개)`):
+  `첫 번째 ${nm(D[0])}, 두 번째 ${nm(D[1])} → ${jLab()} <b>${jHit(D)?'○':'×'}</b>`;
+ if(J.t)h+=`<br>2개 꺼내기 ${J.t}회 · ${jLab()} <b>${J.h}</b>회 (상대도수 ${(J.h/J.t).toFixed(2)})`;
  el.innerHTML=h;}
 A.j3Draw=()=>{if(!J)return;if(J.drawn.length>=2){jarNew();jarDraw();return;}
+ if(jMode()==='rep'&&J.drawn.length===1){J.balls.forEach(o=>{o.out=false;});jarDraw();}
  const rest=J.balls.map((o,i)=>i).filter(i=>!J.balls[i].out),i=rest[Math.floor(rnd()*rest.length)],o=J.balls[i];o.out=true;J.drawn.push(o.c);
- const el=$('#jb'+i);if(el){el.style.transform=bb(o.p[0],o.p[1]-150,o.p[2]);el.style.opacity=0;}
- if(J.drawn.length===2){J.t++;if(J.drawn[0]==='r'&&J.drawn[1]==='r')J.h++;}
- sfx('paper');jarInfo();const bt=$('#j3B');if(bt)bt.textContent=J.drawn.length>=2?'다시 넣고 처음부터':'하나 더 꺼내기';};
-A.j3Run=()=>{if(!J)return;const{a,b}=ZV.CUR.P,n=a+b;for(let k=0;k<100;k++){J.t++;if(rnd()<a/n&&rnd()<(a-1)/(n-1))J.h++;}jarNew();jarDraw();const bt=$('#j3B');if(bt)bt.textContent='하나 꺼내기';};
+ const el=$('#jb'+i);if(el){void el.offsetWidth;el.style.transform=bb(o.p[0],o.p[1]-150,o.p[2]);el.style.opacity=0;}
+ if(J.drawn.length===2){J.t++;if(jHit(J.drawn))J.h++;}
+ sfx('paper');jarInfo();const bt=$('#j3B');if(bt)bt.textContent=J.drawn.length>=2?'다시 넣고 처음부터':jMode()==='rep'?'다시 넣고 하나 더 꺼내기':'하나 더 꺼내기';};
+A.j3Run=()=>{if(!J)return;const{a,b}=ZV.CUR.P,n=a+b,m=jMode();for(let k=0;k<100;k++){J.t++;const f=rnd()<a/n,ok=m==='rep'?f&&rnd()<a/n:m==='diff'?(f?rnd()<b/(n-1):rnd()<a/(n-1)):f&&rnd()<(a-1)/(n-1);if(ok)J.h++;}jarNew();jarDraw();const bt=$('#j3B');if(bt)bt.textContent='하나 꺼내기';};
 {const f=B.fill,h0=f.html,i0=f.init;
- f.html=b=>(isJar()?`<div class="bn">주머니에서 시료를 직접 꺼내 보세요. 꺼낸 시료는 다시 넣지 않아요.</div>`+stage('j3w','','')+
+ f.html=b=>(isJar()?`<div class="bn">주머니에서 시료를 직접 꺼내 보세요. ${b.jar==='rep'?'꺼낸 시료는 색을 보고 <b>다시 넣어요</b>.':'꺼낸 시료는 다시 넣지 않아요.'}</div>`+stage('j3w','','')+
   `<div class="inrow"><button class="btn sm" data-act="j3Draw" id="j3B">하나 꺼내기</button><button class="btn ghost sm" data-act="j3Run">2개 꺼내기 100회</button></div><div class="info" id="j3I"></div>`:'')+h0(b);
  f.init=b=>{i0&&i0(b);if(isJar()){J={t:0,h:0};jarNew();jarDraw();}else J=null;};}
 

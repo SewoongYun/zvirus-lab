@@ -37,12 +37,13 @@ A.slotPick=t=>{const b=P(),s=ZV.BS;if(s.pl.length>=b.r)return;s.pl.push(+t.datas
 A.slotClear=()=>{ZV.BS.pl=[];B.slots.draw(P());};
 
 /* ---- 3. 시약 보관함 (조합) ---- */
-B.pick={html:b=>`<div class="bn">시약 ${b.r}종을 눌러 골라 보세요. (A와 B를 같이 골라 보세요)</div><div class="cards" id="rC"></div><div class="info" id="rI"></div><button class="btn ghost sm" data-act="pkClear">비우기</button>${CALC}`,
+B.pick={html:b=>`<div class="bn">시약 ${b.r}종을 눌러 골라 보세요. ${b.plain?'(고르는 순서를 바꿔도 같은 선택이에요)':'(A와 B를 같이 골라 보세요)'}</div><div class="cards" id="rC"></div><div class="info" id="rI"></div><button class="btn ghost sm" data-act="pkClear">비우기</button>${CALC}`,
  init:b=>{ZV.BS={sel:[]};B.pick.draw(b);},
  draw:b=>{const s=ZV.BS.sel;$('#rC').innerHTML=Array.from({length:b.n},(_,i)=>`<button class="cb ${s.includes(i)?'on':''}" data-act="pkTog" data-i="${i}">${LET[i]}</button>`).join('');
-  const boom=s.includes(0)&&s.includes(1);let t=`고른 시약: ${s.map(i=>LET[i]).join(', ')||'없음'} (${s.length}/${b.r}종)`;
+  const boom=!b.plain&&s.includes(0)&&s.includes(1),full=!!b.plain&&s.length===b.r;let t=`고른 시약: ${s.map(i=>LET[i]).join(', ')||'없음'} (${s.length}/${b.r}종)`;
   if(boom)t+=`<br><b style="color:#d23f3f">폭발한다! A와 B는 함께 고를 수 없어요.</b> A, B를 이미 골랐다면 남은 <b>${b.r-2}</b>자리는 나머지 시약 <b>${b.n-2}</b>종 중에서 고르게 돼요.`;
-  $('#rI').innerHTML=t;if(boom)adv(1);}};
+  if(full)t+=`<br>${b.r}종을 모두 골랐어요. 같은 시약들을 다른 순서로 눌러도 <b>같은 선택</b>이에요.`;
+  $('#rI').innerHTML=t;if(boom||full)adv(1);}};
 A.pkTog=t=>{const b=P(),s=ZV.BS.sel,i=+t.dataset.i,k=s.indexOf(i);if(k>=0)s.splice(k,1);else if(s.length<b.r)s.push(i);B.pick.draw(b);};
 A.pkClear=()=>{ZV.BS.sel=[];B.pick.draw(P());};
 
@@ -68,7 +69,7 @@ B.gems={html:()=>`<div class="bn">버튼을 눌러 튜브 배열을 만들어 �
  draw:b=>{const s=ZV.BS,col={R:'#d23f3f',B:'#2a6fdb',Y:'#d9a400'},cnt={R:0,B:0,Y:0};
   $('#dT').innerHTML=s.seq.map(c=>{cnt[c]++;return`<div class="tile" style="background:${col[c]}">${s.num?`<span>${cnt[c]}</span>`:''}</div>`;}).join('');
   const prod=fact(b.a)*fact(b.b)*fact(b.c);
-  $('#dI').innerHTML=`지금까지 만든 서로 다른 배열: <b>${s.seen.size}</b>개`+(s.num?`<br>같은 색 튜브에 번호를 붙이면, 지금 배열과 똑같이 보이는 번호 배열이 <b>${fact(b.a)}×${fact(b.b)}×${fact(b.c)} = ${prod}</b>가지예요.`:'');}};
+  $('#dI').innerHTML=`지금까지 만든 서로 다른 배열: <b>${s.seen.size}</b>개`+(s.num?`<br>같은 색 튜브에 번호를 붙이면, 지금 배열과 똑같이 보이는 번호 배열이 <b>${[b.a,b.b,b.c].filter(x=>x>0).map(x=>fact(x)).join('×')} = ${prod}</b>가지예요.`:'');}};
 A.gemShuffle=()=>{const s=ZV.BS,a=s.seq;for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}s.seen.add(a.join(''));B.gems.draw(P());adv(1);};
 A.gemNum=()=>{ZV.BS.num=!ZV.BS.num;B.gems.draw(P());if(ZV.BS.num)adv(2);};
 
@@ -89,24 +90,24 @@ A.pasPick=t=>{const n=+t.dataset.n,r=+t.dataset.r;document.querySelectorAll('.pc
 A.pasCalc=()=>{const n=+$('[data-p=n]').value,r=+$('[data-p=r]').value,a=+$('[data-p=a]').value;$('#pO').innerHTML=`<sub>${n}</sub>C<sub>${r}</sub> = <b>${nCr(n,r)}</b> , ${a}<sup>${r}</sup> = <b>${a**r}</b>`;adv(2);};
 
 /* ---- 9. 통로 지도 (최단 경로) ---- */
-B.grid={html:b=>`<div class="bn">교차점을 눌러 그곳까지 오는 최단 경로의 수를 확인해 보세요. (왼쪽 점과 아래 점을 먼저 눌러야 해요)</div><div class="inrow">출발점: <span class="seg"><button data-act="grStart" data-s="A" class="on">A</button><button data-act="grStart" data-s="P">◆P</button></span></div><div class="gridw"><table class="gt" id="gT"></table></div><div class="info" id="gI"></div>`,
+B.grid={html:b=>`<div class="bn">교차점을 눌러 그곳까지 오는 최단 경로의 수를 확인해 보세요. (왼쪽 점과 아래 점을 먼저 눌러야 해요)</div>${b.noP?'':`<div class="inrow">출발점: <span class="seg"><button data-act="grStart" data-s="A" class="on">A</button><button data-act="grStart" data-s="P">◆P</button></span></div>`}<div class="gridw"><table class="gt" id="gT"></table></div><div class="info" id="gI"></div>`,
  init:b=>{ZV.BS={start:'A',rev:{}};B.grid.draw(b);},
  draw:b=>{const s=ZV.BS,[sx,sy]=s.start==='A'?[0,0]:[b.px,b.py];let h='';
-  for(let y=b.U;y>=0;y--){h+='<tr>';for(let x=0;x<=b.R;x++){const ok=x>=sx&&y>=sy,key=x+','+y+s.start,isP=x===b.px&&y===b.py,v=s.rev[key];
+  for(let y=b.U;y>=0;y--){h+='<tr>';for(let x=0;x<=b.R;x++){const ok=x>=sx&&y>=sy,key=x+','+y+s.start,isP=!b.noP&&x===b.px&&y===b.py,v=s.rev[key];
    const lab=!ok?'':(x===sx&&y===sy)?'1':v!==undefined?String(v):'?';
    h+=`<td><button class="gn ${!ok?'off':''} ${isP?'p':''} ${x===b.R&&y===b.U?'b':''} ${v!==undefined||(x===sx&&y===sy)?'on':''}" data-act="grTap" data-x="${x}" data-y="${y}" ${ok?'':'disabled'}>${(x===0&&y===0&&s.start==='A')?'A':x===b.R&&y===b.U?'B':isP?'◆':''}${lab?`<span>${lab}</span>`:''}</button></td>`;}h+='</tr>';}
   $('#gT').innerHTML=h;const vP=s.rev[b.px+','+b.py+'A'],vB=s.rev[b.R+','+b.U+'P'];
-  $('#gI').innerHTML=`출발점 <b>${s.start==='A'?'A':'◆P'}</b> · `+(vP!==undefined?`A→◆P: <b>${vP}</b>가지 `:'')+(vB!==undefined?`◆P→B: <b>${vB}</b>가지`:'');}};
+  $('#gI').innerHTML=b.noP?(s.rev[b.R+','+b.U+'A']!==undefined?`A→B: <b>${s.rev[b.R+','+b.U+'A']}</b>가지`:'교차점을 차례로 눌러 B까지 수를 채워 보세요.'):`출발점 <b>${s.start==='A'?'A':'◆P'}</b> · `+(vP!==undefined?`A→◆P: <b>${vP}</b>가지 `:'')+(vB!==undefined?`◆P→B: <b>${vB}</b>가지`:'');}};
 A.grStart=t=>{ZV.BS.start=t.dataset.s;document.querySelectorAll('[data-act=grStart]').forEach(e=>e.classList.toggle('on',e===t));B.grid.draw(P());};
 A.grTap=t=>{const b=P(),s=ZV.BS,x=+t.dataset.x,y=+t.dataset.y,[sx,sy]=s.start==='A'?[0,0]:[b.px,b.py];if(x===sx&&y===sy)return;
  const get=(xx,yy)=>(xx<sx||yy<sy)?0:(xx===sx&&yy===sy)?1:s.rev[xx+','+yy+s.start];const L=get(x-1,y),D=get(x,y-1);
  if(L===undefined||D===undefined){$('#gI').innerHTML='먼저 <b>왼쪽 점</b>과 <b>아래 점</b>의 수를 확인해야 해요.';return;}
- s.rev[x+','+y+s.start]=L+D;B.grid.draw(b);adv(1);if(s.rev[b.px+','+b.py+'A']!==undefined)adv(2);if(s.rev[b.R+','+b.U+'P']!==undefined)adv(3);};
+ s.rev[x+','+y+s.start]=L+D;B.grid.draw(b);adv(1);if(b.noP){if(s.rev[b.R+','+b.U+'A']!==undefined)adv(2);return;}if(s.rev[b.px+','+b.py+'A']!==undefined)adv(2);if(s.rev[b.R+','+b.U+'P']!==undefined)adv(3);};
 
 /* ---- 10. 검체 추첨기 (통계적 확률) ---- */
-B.spin={html:b=>`<div class="bn">추첨기를 돌려 보세요. 양성 칸에 멈춘 횟수와 상대도수가 어떻게 변하는지 관찰해요.</div><div class="inrow"><svg id="spW" width="150" height="150" viewBox="-75 -75 150 150"></svg><div><button class="btn sm" data-act="spRun" data-k="1">1번</button> <button class="btn sm ghost" data-act="spRun" data-k="10">10번</button> <button class="btn sm ghost" data-act="spRun" data-k="100">100번</button> <button class="btn sm ghost" data-act="spRun" data-k="1000">1000번</button> <button class="btn sm ghost" data-act="spRun" data-k="0">지우기</button></div></div><div class="info" id="spI"></div><svg id="spG" class="norm" viewBox="0 0 320 130"></svg>`,
+B.spin={html:b=>`<div class="bn">추첨기를 돌려 보세요. 양성 칸에 멈춘 횟수와 상대도수가 어떻게 변하는지 관찰해요.${b.hide?' (양성 칸이 어느 칸인지는 가려져 있어요.)':''}</div><div class="inrow"><svg id="spW" width="150" height="150" viewBox="-75 -75 150 150"></svg><div><button class="btn sm" data-act="spRun" data-k="1">1번</button> <button class="btn sm ghost" data-act="spRun" data-k="10">10번</button> <button class="btn sm ghost" data-act="spRun" data-k="100">100번</button> <button class="btn sm ghost" data-act="spRun" data-k="1000">1000번</button> <button class="btn sm ghost" data-act="spRun" data-k="0">지우기</button></div></div><div class="info" id="spI"></div><svg id="spG" class="norm" viewBox="0 0 320 130"></svg>`,
  init:b=>{ZV.BS={n:0,hit:0,pts:[],last:-1};B.spin.draw(b);},
- draw:b=>{const s=ZV.BS;let w='';for(let i=0;i<20;i++){const a0=i/20*2*Math.PI-Math.PI/2,a1=(i+1)/20*2*Math.PI-Math.PI/2,x0=70*Math.cos(a0),y0=70*Math.sin(a0),x1=70*Math.cos(a1),y1=70*Math.sin(a1);w+=`<path d="M0 0 L${x0} ${y0} A70 70 0 0 1 ${x1} ${y1} Z" fill="${i<b.a?'#d9534f':'#9db8c9'}" stroke="#fff" stroke-width="1" ${s.last===i?'style="filter:brightness(.7)"':''}/>`;if(i<b.a){const m=(a0+a1)/2;w+=`<text x="${48*Math.cos(m)}" y="${48*Math.sin(m)+4}" font-size="11" text-anchor="middle" fill="#fff">+</text>`;}}
+ draw:b=>{const s=ZV.BS;let w='';for(let i=0;i<20;i++){const a0=i/20*2*Math.PI-Math.PI/2,a1=(i+1)/20*2*Math.PI-Math.PI/2,x0=70*Math.cos(a0),y0=70*Math.sin(a0),x1=70*Math.cos(a1),y1=70*Math.sin(a1);w+=`<path d="M0 0 L${x0} ${y0} A70 70 0 0 1 ${x1} ${y1} Z" fill="${!b.hide&&i<b.a?'#d9534f':'#9db8c9'}" stroke="#fff" stroke-width="1" ${s.last===i?'style="filter:brightness(.7)"':''}/>`;if(!b.hide&&i<b.a){const m=(a0+a1)/2;w+=`<text x="${48*Math.cos(m)}" y="${48*Math.sin(m)+4}" font-size="11" text-anchor="middle" fill="#fff">+</text>`;}}
   $('#spW').innerHTML=w;
   $('#spI').innerHTML=s.n?`돌린 횟수 <b>${s.n}</b>번 · 양성 칸에 멈춘 횟수 <b>${s.hit}</b>번 · 상대도수 <b>${(s.hit/s.n).toFixed(3)}</b>`:'버튼을 눌러 돌려 보세요.';
   let g=`<rect x="30" y="5" width="285" height="100" fill="#fff" stroke="#b8d4c1"/>`;for(const v of[0,0.5,1])g+=`<text x="26" y="${105-v*100+4}" font-size="9" text-anchor="end" fill="#4a6454">${v}</text><line x1="30" x2="315" y1="${105-v*100}" y2="${105-v*100}" stroke="#e3efe6"/>`;
@@ -125,14 +126,14 @@ A.coF=t=>{ZV.BS.f=t.dataset.f;B.coins.draw(P());const f=t.dataset.f;if(f==='all'
 
 /* ---- 12. 주사위 (덧셈정리 / 조건부확률) ---- */
 B.dice={html:b=>b.mode==='union'?`<div class="bn">버튼을 눌러 A, B에 해당하는 칸을 색칠해 보세요.</div><div class="inrow"><button class="btn ghost sm" data-act="diceA">A: 합이 4의 배수</button><button class="btn ghost sm" data-act="diceB">B: 곱이 홀수</button></div><div class="grid36" id="d36"></div><div class="info" id="dI"></div>`:
- `<div class="bn">버튼을 눌러 조건과 사건에 해당하는 칸을 색칠해 보세요. 칸 안의 수는 두 눈의 합이에요.</div><div class="inrow"><button class="btn ghost sm" data-act="diceA">조건: 합이 ${b.s}</button><button class="btn ghost sm" data-act="diceB">사건: 둘 다 짝수</button></div><div class="grid36" id="d36"></div><div class="info" id="dI"></div>`,
+ `<div class="bn">버튼을 눌러 조건과 사건에 해당하는 칸을 색칠해 보세요. 칸 안의 수는 두 눈의 합이에요.</div><div class="inrow"><button class="btn ghost sm" data-act="diceA">${b.only?`합이 ${b.s}인 칸`:b.alt?'조건: 적어도 한 눈이 짝수':`조건: 합이 ${b.s}`}</button>${b.only?'':`<button class="btn ghost sm" data-act="diceB">${b.alt?`사건: 합이 ${b.s}`:'사건: 둘 다 짝수'}</button>`}</div><div class="grid36" id="d36"></div><div class="info" id="dI"></div>`,
  init:b=>{ZV.BS={A:false,B:false};B.dice.draw(b);},
  draw:b=>{const s=ZV.BS;let h='<div class="h"></div>'+[1,2,3,4,5,6].map(j=>`<div class="h">${j}</div>`).join('');let cA=0,cB=0,cAB=0;
-  for(let i=1;i<=6;i++){h+=`<div class="h">${i}</div>`;for(let j=1;j<=6;j++){const ia=b.mode==='union'?(i+j)%4===0:(i+j===b.s),ib=b.mode==='union'?(i%2===1&&j%2===1):(i%2===0&&j%2===0);const a=s.A&&ia,bb=s.B&&ib;if(a)cA++;if(bb)cB++;if(a&&bb)cAB++;h+=`<div class="${a&&bb?'ab':a?'a':bb?'bb':''}">${i+j}</div>`;}}
+  for(let i=1;i<=6;i++){h+=`<div class="h">${i}</div>`;for(let j=1;j<=6;j++){const ia=b.mode==='union'?(i+j)%4===0:b.alt?(i%2===0||j%2===0):(i+j===b.s),ib=b.mode==='union'?(i%2===1&&j%2===1):b.alt?(i+j===b.s):(i%2===0&&j%2===0);const a=s.A&&ia,bb=s.B&&ib;if(a)cA++;if(bb)cB++;if(a&&bb)cAB++;h+=`<div class="${a&&bb?'ab':a?'a':bb?'bb':''}">${i+j}</div>`;}}
   $('#d36').innerHTML=h;
   $('#dI').innerHTML=b.mode==='union'?`전체 36칸 · `+(s.A?`A <b>${cA}</b>칸 `:'')+(s.B?`· B <b>${cB}</b>칸 `:'')+(s.A&&s.B?`· 겹친 칸(보라색) <b>${cAB}</b>칸`:''):
-   `전체 36칸 · `+(s.A?`조건을 만족하는 칸 <b>${cA}</b>칸 `:'')+(s.B?`· 사건 칸 <b>${cB}</b>칸 `:'')+(s.A&&s.B?`· 조건과 사건이 모두 해당하는 칸(보라색) <b>${cAB}</b>칸`:'');}};
-A.diceA=()=>{const s=ZV.BS;s.A=!s.A;B.dice.draw(P());if(s.A)adv(1);if(s.A&&s.B)adv(P().mode==='union'?3:2);};
+   `전체 36칸 · `+(s.A?`${b.only?`합이 ${b.s}인 칸`:'조건을 만족하는 칸'} <b>${cA}</b>칸 `:'')+(s.B?`· 사건 칸 <b>${cB}</b>칸 `:'')+(s.A&&s.B?`· 조건과 사건이 모두 해당하는 칸(보라색) <b>${cAB}</b>칸`:'');}};
+A.diceA=()=>{const s=ZV.BS;s.A=!s.A;B.dice.draw(P());if(s.A)adv(P().only?2:1);if(s.A&&s.B)adv(P().mode==='union'?3:2);};
 A.diceB=()=>{const s=ZV.BS;s.B=!s.B;B.dice.draw(P());if(s.B)adv(P().mode==='union'?2:1);if(s.A&&s.B)adv(P().mode==='union'?3:2);};
 
 /* ---- 13. 칸 채우기 (조건부확률 표 · 곱셈정리 · 평균과 분산) ---- */
@@ -218,26 +219,27 @@ B.sampmean={html:b=>`<div class="bn">모집단은 평균 ${b.m}, 표준편차 ${
 A.smRun=t=>{const b=P(),s=ZV.BS,k=+t.dataset.k;if(k===0)s.means=[];else{for(let r=0;r<k;r++){let sum=0;for(let i=0;i<b.n;i++)sum+=b.m+b.s*randn();s.means.push(sum/b.n);}adv(s.means.length>=100?2:1);}B.sampmean.draw(b);};
 
 /* ---- 22. 신뢰구간 (모평균·모비율) ---- */
-B.ci={html:b=>`<div class="bn">${b.mode==='mean'?`모평균은 ${b.mu}이에요. 표본을 뽑아 95% 신뢰구간(막대)이 ${b.mu}을 포함하는지 보세요.`:`모비율은 ${b.pt}이에요. 표본을 뽑아 95% 신뢰구간(막대)이 ${b.pt}를 포함하는지 보세요.`}</div><div class="inrow"><button class="btn sm" data-act="ciRun" data-k="1">표본 1개</button><button class="btn ghost sm" data-act="ciRun" data-k="20">20개 한꺼번에</button><button class="btn ghost sm" data-act="ciRun" data-k="0">지우기</button></div><div class="info" id="cI"></div><svg id="cS" class="norm" viewBox="0 0 640 300"></svg>`,
+B.ci={html:b=>`<div class="bn">${b.mode==='mean'?`모평균은 ${b.mu}이에요. 표본을 뽑아 ${b.z===2.58?99:95}% 신뢰구간(막대)이 ${b.mu}을 포함하는지 보세요.`:`모비율은 ${b.pt}이에요. 표본을 뽑아 ${b.z===2.58?99:95}% 신뢰구간(막대)이 ${b.pt}를 포함하는지 보세요.`}</div><div class="inrow"><button class="btn sm" data-act="ciRun" data-k="1">표본 1개</button><button class="btn ghost sm" data-act="ciRun" data-k="20">20개 한꺼번에</button><button class="btn ghost sm" data-act="ciRun" data-k="0">지우기</button></div><div class="info" id="cI"></div><svg id="cS" class="norm" viewBox="0 0 640 300"></svg>`,
  init:b=>{ZV.BS={b,rows:[],tot:0,hit:0};B.ci.draw();},
  draw:()=>{const s=ZV.BS,b=s.b,mu=b.mode==='mean'?b.mu:b.pt,se=b.mode==='mean'?b.s/Math.sqrt(b.n):Math.sqrt(b.pt*(1-b.pt)/b.n),L=mu-4*se,R=mu+4*se,X=v=>20+(v-L)/(R-L)*600;let g=`<line x1="${X(mu)}" y1="0" x2="${X(mu)}" y2="300" stroke="#555" stroke-dasharray="5 4"/>`;
   s.rows.forEach((r,i)=>{const y=14+i*14,c=r.hit?'#2c9a57':'#d23f3f';g+=`<line x1="${X(r.lo)}" y1="${y}" x2="${X(r.hi)}" y2="${y}" stroke="${c}" stroke-width="4"/><circle cx="${X(r.c)}" cy="${y}" r="3" fill="#12281b"/>`;});
   $('#cS').innerHTML=g;$('#cI').innerHTML=s.tot?`지금까지 ${s.tot}개 중 모수를 포함한 구간(초록): <b>${s.hit}</b>개 (<b>${(s.hit/s.tot*100).toFixed(1)}%</b>) · 빨강은 포함하지 못한 구간`:'버튼을 눌러 표본을 뽑아 보세요.';}};
-A.ciRun=t=>{const s=ZV.BS,b=s.b,k=+t.dataset.k;if(k===0){s.rows=[];s.tot=0;s.hit=0;}else{for(let q=0;q<k;q++){let c,lo,hi,mu;if(b.mode==='mean'){const se=b.s/Math.sqrt(b.n);c=b.mu+se*randn();lo=c-1.96*se;hi=c+1.96*se;mu=b.mu;}
-  else{let x=0;for(let i=0;i<b.n;i++)if(rnd()<b.pt)x++;c=x/b.n;const se=Math.sqrt(c*(1-c)/b.n);lo=c-1.96*se;hi=c+1.96*se;mu=b.pt;}
+A.ciRun=t=>{const s=ZV.BS,b=s.b,k=+t.dataset.k,z=b.z||1.96;if(k===0){s.rows=[];s.tot=0;s.hit=0;}else{for(let q=0;q<k;q++){let c,lo,hi,mu;if(b.mode==='mean'){const se=b.s/Math.sqrt(b.n);c=b.mu+se*randn();lo=c-z*se;hi=c+z*se;mu=b.mu;}
+  else{let x=0;for(let i=0;i<b.n;i++)if(rnd()<b.pt)x++;c=x/b.n;const se=Math.sqrt(c*(1-c)/b.n);lo=c-z*se;hi=c+z*se;mu=b.pt;}
   const hit=lo<=mu&&mu<=hi;s.tot++;if(hit)s.hit++;s.rows.push({c,lo,hi,hit});if(s.rows.length>20)s.rows.shift();}adv(k===1?1:2);}B.ci.draw();};
 
 /* ---- 23. 신뢰구간 길이 저울 ---- */
-B.cilen={html:b=>`<div class="bn">표본 크기 n을 움직여 신뢰구간의 길이가 어떻게 변하는지 관찰해요. (σ=${b.s}, 신뢰도 95%)</div><div class="inrow">n = <b id="clN">4</b> <input type="range" id="clR" min="4" max="400" value="4" data-act="clMove" style="width:260px"><button class="btn sm ghost" data-act="clStep" data-d="-1">−1</button><button class="btn sm ghost" data-act="clStep" data-d="1">+1</button></div><svg id="clS" class="norm" viewBox="0 0 640 120"></svg><div class="info" id="clI"></div>`,
+const clZ=b=>b.z||1.96,clMax=b=>b.at?400:Math.max(400,Math.ceil((2*clZ(b)*b.s/b.L)**2*1.25));
+B.cilen={html:b=>`<div class="bn">표본 크기 n을 움직여 신뢰구간의 길이가 어떻게 변하는지 관찰해요. (σ=${b.s}, 신뢰도 ${clZ(b)===2.58?99:95}%)</div><div class="inrow">n = <b id="clN">4</b> <input type="range" id="clR" min="4" max="${clMax(b)}" value="4" data-act="clMove" style="width:260px"><button class="btn sm ghost" data-act="clStep" data-d="-1">−1</button><button class="btn sm ghost" data-act="clStep" data-d="1">+1</button></div><svg id="clS" class="norm" viewBox="0 0 640 120"></svg><div class="info" id="clI"></div>`,
  init:b=>{ZV.BS={n:4};B.cilen.draw(b);},
- draw:b=>{const n=ZV.BS.n,w=2*1.96*b.s/Math.sqrt(n);let s=`<line x1="20" x2="620" y1="90" y2="90" stroke="#ccc"/>`;
-  const cx=320;s+=`<line x1="${cx-Math.min(300,w/2*(300/(1.96*b.s)))}" x2="${cx+Math.min(300,w/2*(300/(1.96*b.s)))}" y1="50" y2="50" stroke="${w<=b.L+1e-12?'#2c9a57':'#d23f3f'}" stroke-width="8"/>`;
-  const lx=cx+(b.L/2)*(300/(1.96*b.s));s+=`<line x1="${cx-(b.L/2)*(300/(1.96*b.s))}" x2="${cx-(b.L/2)*(300/(1.96*b.s))}" y1="25" y2="80" stroke="#555" stroke-dasharray="4 3"/><line x1="${lx}" x2="${lx}" y1="25" y2="80" stroke="#555" stroke-dasharray="4 3"/><text x="${cx}" y="110" font-size="12" text-anchor="middle" fill="#4a6454">점선 사이 = 한도 L = ${b.L}</text>`;
+ draw:b=>{const z=clZ(b),n=ZV.BS.n,w=2*z*b.s/Math.sqrt(n),sc=300/(z*b.s),inL=!b.at&&w<=b.L+1e-12,cx=320,hw=Math.min(300,w/2*sc);
+  let s=`<line x1="20" x2="620" y1="90" y2="90" stroke="#ccc"/><line x1="${cx-hw}" x2="${cx+hw}" y1="50" y2="50" stroke="${b.at?'#2a6fdb':inL?'#2c9a57':'#d23f3f'}" stroke-width="8"/>`;
+  if(!b.at){const lx=(b.L/2)*sc;s+=`<line x1="${cx-lx}" x2="${cx-lx}" y1="25" y2="80" stroke="#555" stroke-dasharray="4 3"/><line x1="${cx+lx}" x2="${cx+lx}" y1="25" y2="80" stroke="#555" stroke-dasharray="4 3"/><text x="${cx}" y="110" font-size="12" text-anchor="middle" fill="#4a6454">점선 사이 = 한도 L = ${b.L}</text>`;}
   $('#clS').innerHTML=s;$('#clN').textContent=n;
-  $('#clI').innerHTML=`n = <b>${n}</b> 일 때 신뢰구간의 길이 = 2×1.96×${b.s}/√${n} ≈ <b>${w.toFixed(3)}</b> ${w<=b.L?'<span style="color:#1f7a43"><b>(≤ L : 한도 안)</b></span>':'<span style="color:#d23f3f">(> L : 한도 밖)</span>'}`;}};
-const clAdv=()=>{adv(1);const b=P();if(2*1.96*b.s/Math.sqrt(ZV.BS.n)<=b.L)adv(2);};
+  $('#clI').innerHTML=`n = <b>${n}</b> 일 때 신뢰구간의 길이 = 2×${z}×${b.s}/√${n} ≈ <b>${w.toFixed(3)}</b> `+(b.at?'':inL?'<span style="color:#1f7a43"><b>(≤ L : 한도 안)</b></span>':'<span style="color:#d23f3f">(> L : 한도 밖)</span>');}};
+const clAdv=()=>{adv(1);const b=P();if(b.at?ZV.BS.n===b.at:2*clZ(b)*b.s/Math.sqrt(ZV.BS.n)<=b.L+1e-12)adv(2);};
 A.clMove=t=>{ZV.BS.n=+t.value;B.cilen.draw(P());clAdv();};
-A.clStep=t=>{const s=ZV.BS;s.n=ZV.clamp(s.n+ +t.dataset.d,4,400);$('#clR').value=s.n;B.cilen.draw(P());clAdv();};
+A.clStep=t=>{const s=ZV.BS;s.n=ZV.clamp(s.n+ +t.dataset.d,4,clMax(P()));$('#clR').value=s.n;B.cilen.draw(P());clAdv();};
 
 /* ---- 24. 분석 곡선의 넓이 (연속확률변수·확률밀도함수) ---- */
 B.pdf={html:b=>`<div class="bn">f(x)=kx (0≤x≤${b.m}) 의 그래프예요. k=1/d 로 놓고 d를 움직여, 그래프와 x축 사이의 <b>전체 넓이</b>가 1이 되게 해 보세요.</div><div class="inrow">d = <b id="pdD">1</b> <input type="range" id="pdR" min="1" max="40" value="1" data-act="pdMove" style="width:220px"></div><svg id="pdS" class="norm" viewBox="0 0 320 170"></svg><div class="inrow">t = <b id="pdT">0</b> <input type="range" id="pdTR" min="0" max="${b.m}" value="0" data-act="pdTMove" style="width:220px"> <span class="small">(x ≥ t 인 부분을 색칠해요)</span></div><div class="info" id="pdI"></div>`,
@@ -259,7 +261,7 @@ A.pdTMove=t=>{ZV.BS.t=+t.value;B.pdf.draw(P());};
    phase 0: 첫째 뽑을 차례 / 1: 첫째 카드가 밖에 있음(다시 넣어야 함) / 2: 둘째 뽑을 차례 / 3: 둘째 카드가 밖에 있음 */
 B.sample2={html:b=>`<div class="bn">주머니에 카드 ${b.cards.length}장(${b.cards.join(', ')})이 있어요. <b>한 장 뽑아 숫자를 보고 다시 넣는</b> 시행을 직접 2번 해 보세요.</div>
  <div class="pouch" id="s2P"></div><div class="inrow" id="s2B"></div><div class="info" id="s2I"></div>
- <div class="inrow"><button class="btn ghost sm" data-act="s2Fast" id="s2F" disabled>같은 시행 10번 더 (빠르게)</button><button class="btn ghost sm" data-act="s2All">모든 경우 보기</button><button class="btn ghost sm" data-act="s2Hi">X̄ ≥ ${b.t} 인 칸 색칠</button></div><div class="tw" id="s2T"></div>`,
+ <div class="inrow"><button class="btn ghost sm" data-act="s2Fast" id="s2F" disabled>같은 시행 10번 더 (빠르게)</button><button class="btn ghost sm" data-act="s2All">모든 경우 보기</button><button class="btn ghost sm" data-act="s2Hi">X̄ ${b.eq?'=':'≥'} ${b.t} 인 칸 색칠</button></div><div class="tw" id="s2T"></div>`,
  init:b=>{ZV.BS={log:[],all:false,hi:false,ph:0,a:null,c:null,tally:{}};B.sample2.draw(b);},
  draw:b=>{const s=ZV.BS,C=b.cards,lab=C.map((c,j)=>c+(C.slice(0,j).includes(c)?'′':''));let cnt=0,h='';
   const outI=s.ph===1?s.a:s.ph===3?s.c:null;
@@ -269,12 +271,12 @@ B.sample2={html:b=>`<div class="bn">주머니에 카드 ${b.cards.length}장(${b
   const BT=[['s2D1','① 첫째 카드 뽑기',0],['s2Back','② 다시 넣기',1],['s2D2','③ 둘째 카드 뽑기',2],['s2Back','④ 다시 넣기',3]];
   $('#s2B').innerHTML=BT.map(([a,t,p])=>`<button class="btn sm ${s.ph===p?'':'ghost'}" data-act="${a}" ${s.ph===p?'':'disabled'}>${t}</button>`).join('');
   const f=$('#s2F');if(f)f.disabled=s.log.length<1;
-  if(s.all){h='<table class="tbl"><tr><th>첫째＼둘째</th>'+lab.map(l=>`<th>${l}</th>`).join('')+'</tr>'+C.map((a,i)=>`<tr><th>${lab[i]}</th>`+C.map((c,j)=>{const m=(a+c)/2,on=s.hi&&m>=b.t,k=s.tally[i+','+j]||0;if(on)cnt++;return`<td class="${on?'hl':''}">${m}${k?`<sup class="tal">${k}</sup>`:''}</td>`;}).join('')+'</tr>').join('')+'</table>';}
+  if(s.all){h='<table class="tbl"><tr><th>첫째＼둘째</th>'+lab.map(l=>`<th>${l}</th>`).join('')+'</tr>'+C.map((a,i)=>`<tr><th>${lab[i]}</th>`+C.map((c,j)=>{const m=(a+c)/2,on=s.hi&&(b.eq?m===b.t:m>=b.t),k=s.tally[i+','+j]||0;if(on)cnt++;return`<td class="${on?'hl':''}">${m}${k?`<sup class="tal">${k}</sup>`:''}</td>`;}).join('')+'</tr>').join('')+'</table>';}
   $('#s2T').innerHTML=h;
-  const n=s.log.length,ge=s.log.filter(x=>(x[0]+x[1])/2>=b.t).length;
+  const n=s.log.length,ge=s.log.filter(x=>b.eq?(x[0]+x[1])/2===b.t:(x[0]+x[1])/2>=b.t).length;
   const now=['① 주머니에서 카드 한 장을 뽑아 보세요.','뽑은 카드의 수를 기록했어요. 복원추출이니 ② 카드를 주머니에 <b>다시 넣어야</b> 해요.','주머니에 다시 4장이 있어요. ③ 둘째 카드를 뽑아 보세요. (방금 뽑은 카드가 또 나올 수도 있어요!)','두 수를 모두 얻었어요. ④ 카드를 다시 넣으면 시행 2번이 끝나요.'][s.ph];
-  $('#s2I').innerHTML=`${now}<br>`+(n?`뽑은 표본(최근 5개): ${s.log.slice(-5).map(x=>`(${x[2]}, ${x[3]}) → X̄ = <b>${(x[0]+x[1])/2}</b>`).join(' · ')}<br>지금까지 표본 <b>${n}</b>개 중 X̄ ≥ ${b.t} 인 것: <b>${ge}</b>개 (상대도수 ${ge}/${n})<br>`:'')
-   +(s.all?`칸 안의 수는 두 수의 평균 X̄ 예요. 모든 경우는 ${C.length}×${C.length} = <b>${C.length*C.length}</b>칸이고, 칸마다 일어날 확률이 같아요.${n?' (작은 숫자 = 내가 뽑은 횟수)':''}`:'')+(s.all&&s.hi?`<br>X̄ ≥ ${b.t} 인 칸: <b>${cnt}</b>칸 / 전체 ${C.length*C.length}칸`:'');}};
+  $('#s2I').innerHTML=`${now}<br>`+(n?`뽑은 표본(최근 5개): ${s.log.slice(-5).map(x=>`(${x[2]}, ${x[3]}) → X̄ = <b>${(x[0]+x[1])/2}</b>`).join(' · ')}<br>지금까지 표본 <b>${n}</b>개 중 X̄ ${b.eq?'=':'≥'} ${b.t} 인 것: <b>${ge}</b>개 (상대도수 ${ge}/${n})<br>`:'')
+   +(s.all?`칸 안의 수는 두 수의 평균 X̄ 예요. 모든 경우는 ${C.length}×${C.length} = <b>${C.length*C.length}</b>칸이고, 칸마다 일어날 확률이 같아요.${n?' (작은 숫자 = 내가 뽑은 횟수)':''}`:'')+(s.all&&s.hi?`<br>X̄ ${b.eq?'=':'≥'} ${b.t} 인 칸: <b>${cnt}</b>칸 / 전체 ${C.length*C.length}칸`:'');}};
 const s2Rec=(i,j)=>{const b=P(),s=ZV.BS,C=b.cards,lab=C.map((c,k)=>c+(C.slice(0,k).includes(c)?'′':''));s.log.push([C[i],C[j],lab[i],lab[j]]);s.tally[i+','+j]=(s.tally[i+','+j]||0)+1;};
 A.s2D1=()=>{const s=ZV.BS;if(s.ph!==0)return;s.a=Math.floor(rnd()*P().cards.length);s.c=null;s.ph=1;B.sample2.draw(P());};
 A.s2D2=()=>{const s=ZV.BS;if(s.ph!==2)return;s.c=Math.floor(rnd()*P().cards.length);s.ph=3;s2Rec(s.a,s.c);B.sample2.draw(P());adv(1);};

@@ -15,7 +15,8 @@ const timerPill=()=>{const p=ZV.prof(),lim=ZV.S.settings.limitMin*60;return lim>
 ZV.tickTm=function(){const p=ZV.prof();if(!p)return;const lim=ZV.S.settings.limitMin*60;document.querySelectorAll('[data-tm]').forEach(e=>{e.textContent=lim>0?'남은 시간 '+fmtT(lim-p.totalSecs):'경과 '+fmtT(p.totalSecs);e.classList.toggle('warn',lim>0&&lim-p.totalSecs<=60);});};
 
 /* ---------- 제목 ---------- */
-function titleScreen(){ZV.screen='title';ZV.introOn=false;document.body.classList.remove('introing');ZV.CUR=null;applyBody();pz.hidden=true;pz.innerHTML='';ov.innerHTML='';const names=Object.keys(ZV.S.profiles);
+function titleScreen(){if(!ZV.lvTouched){const p0=ZV.S.profiles[ZV.S.cur];if(p0&&p0.lv)ZV.lvPick=p0.lv;}   /* 17차: 이어 할 이름의 난이도를 그대로 보여 준다 */
+ ZV.screen='title';ZV.introOn=false;document.body.classList.remove('introing');ZV.CUR=null;applyBody();pz.hidden=true;pz.innerHTML='';ov.innerHTML='';const names=Object.keys(ZV.S.profiles);
  const bio=`<svg class="bio" viewBox="-50 -50 100 100" aria-hidden="true">${[90,210,330].map(a=>{const r=a*Math.PI/180;return`<circle cx="${(19*Math.cos(r)).toFixed(1)}" cy="${(19*Math.sin(r)).toFixed(1)}" r="17" fill="none" stroke="#7be04a" stroke-width="6"/>`;}).join('')}<circle r="7" fill="#0a0f0a" stroke="#7be04a" stroke-width="4"/><circle r="2" fill="#7be04a"/></svg>`;
  app.innerHTML=`<div class="titlebg"><div class="titlebox"><div class="small ver">${ZV.VER}차</div>${bio}<h1 class="logo">Z-VIRUS</h1><div class="logo2">좀비바이러스 연구실</div><div class="sub">확률과 통계 방탈출 · 2022 개정 교육과정</div>
  <p class="tinfo">2094년, 정체불명의 Z-Virus로 인류의 90%가 좀비가 되었다. 봉쇄된 연구동 지하에서 수학 자물쇠를 풀고 해독제를 완성해 탈출하라.</p>
@@ -36,23 +37,23 @@ ZV.openPuzzle=function(pid){const R=ZV.RM[pid],P=ZV.getParams(pid),B=ZV.buildPz(
  <section class="card"><h3><span class="no">3</span>답 넣는 법</h3><div class="fmt">${B.fmt.rule}<div class="ex">${B.fmt.ex}</div></div></section>
  <section class="card"><h3><span class="no">4</span>실험대</h3><ul class="steps" id="steps"></ul><div class="bench" id="bench"></div></section>
  <section class="card"><h3><span class="no">5</span>자물쇠 (답 입력)</h3>
- <div class="lock"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="답" ${st.solved?'disabled value="'+ZV.ansPlain(B.ans)+'"':''}><button class="btn" data-act="submit" ${st.solved?'disabled':''}>열어 보기</button></div>
+ <div class="lock"><input id="ans" inputmode="${B.fmt&&B.fmt.neg?'text':'decimal'}" autocomplete="off" placeholder="답" ${st.solved?'disabled value="'+ZV.ansPlain(B.ans)+'"':''}><button class="btn" data-act="submit" ${st.solved?'disabled':''}>열어 보기</button></div>
  <div class="fb ${st.solved?'ok':''}" id="fb">${st.solved?'이미 푼 자물쇠예요. (정답 확인 완료)':''}</div>
  ${ZV.S.settings.showAns?`<div class="demo">시연용 정답 표시: <b>${ZV.ansText(B.ans)}</b></div>`:''}
  <div class="hintbox"><div id="hints"></div><button class="btn ghost sm" data-act="hint" id="hbtn"></button></div><div id="after"></div></section></div>`;
  const b=ZV.BENCH[B.bench.type];$('#bench').innerHTML=b.html(B.bench);b.init(B.bench);drawSteps();drawHints();if(st.solved&&ZV.solHTML)$('#after').innerHTML=ZV.solHTML();
- const a=$('#ans');if(a&&!st.solved)a.addEventListener('keydown',e=>{if(e.key==='Enter')submit();});};
+ const a=$('#ans');if(a&&!st.solved)a.addEventListener('keydown',e=>{if(e.key==='Enter')submit();});ZV.chaseDraw&&ZV.chaseDraw();};
 function submit(){if(!ZV.CUR)return;const id=ZV.CUR.id,st=ZV.rs(id);if(st.solved)return;const raw=$('#ans').value.trim(),res=ZV.judge(ZV.CUR.B,raw),fb=$('#fb');
  if(raw){st.tries++;st.inputs.push({t:Date.now(),v:raw,ok:res.ok});if(!res.ok)st.wrong.push(raw);}
  if(res.ok){st.solved=true;st.solvedAt=Date.now();st.lv=ZV.CUR.B.lv;ZV.CUR.step=ZV.CUR.B.steps.length;drawSteps();ZV.pending=id;ZV.save();
   fb.className='fb ok';fb.innerHTML='자물쇠가 열렸어요! 정답: <b>'+ZV.ansText(ZV.CUR.B.ans)+'</b>';$('#ans').disabled=true;
   $('#after').innerHTML=(ZV.solHTML?ZV.solHTML():'')+(ZV.CUR.B.after?`<div class="fmt" style="margin-top:10px">${ZV.CUR.B.after}</div>`:'')+`<p><button class="btn" data-act="pzClose" style="margin-top:12px">자물쇠를 열고 돌아가기</button></p>`;
-  const sb=document.querySelector('[data-act=submit]');if(sb)sb.disabled=true;updHint();}
- else{fb.className='fb bad';fb.innerHTML=res.msg;ZV.save();}}
+  const sb=document.querySelector('[data-act=submit]');if(sb)sb.disabled=true;updHint();ZV.fxAnswer&&ZV.fxAnswer(true);}
+ else{fb.className='fb bad';fb.innerHTML=res.msg;ZV.save();const a=$('#ans');if(a&&matchMedia('(hover:hover) and (pointer:fine)').matches){a.focus();a.select();}ZV.fxAnswer&&ZV.fxAnswer(false);}}   /* 17차: 컴퓨터에서는 틀린 답이 선택돼 바로 고쳐 칠 수 있게 (휴대폰은 자판이 다시 튀어나오지 않게 그대로) */
 function closePuzzle(){pz.hidden=true;pz.innerHTML='';const p=ZV.pending;ZV.CUR=null;ZV.BS=null;ZV.pending=null;if(p)ZV.onSolved(p);else ZV.drawScene();}
 
 /* ---------- 메뉴 ---------- */
-function menuOpen(){const s=ZV.S.settings;ov.innerHTML=`<div class="ov"><div class="box"><h2>MENU</h2>${lvMenu()}<div class="trow"><div>밝기 ${brightSeg()}</div><label><input type="checkbox" data-set="glow" ${s.glow?'checked':''}>눌러 볼 곳 반짝임</label><label><input type="checkbox" data-set="tension" ${s.tension!==false?'checked':''}>긴장감 연출</label></div><div class="trow"><div>${sndBtn()} ${musBtn()} ${fxBtn()}</div><label>음량 <input type="range" min="0" max="100" value="${Math.round((s.vol==null?.6:s.vol)*100)}" data-act="sndVol" style="width:150px"></label></div><div class="inrow"><button class="btn ghost sm" data-act="sndtest">소리 확인</button><button class="btn ghost sm" data-act="sfxTest">자물쇠 소리 확인</button><span class="small" data-audio-status>소리 상태: ${ZV.AUDIO.status()}</span></div><div class="inrow"><button class="btn" data-act="csvme">내 기록 CSV</button><button class="btn ghost" data-act="teacher">교사 설정</button><button class="btn ghost" data-act="home">처음으로</button><button class="btn ghost" data-act="close">닫기</button></div></div></div>`;}
+function menuOpen(){const s=ZV.S.settings;ov.innerHTML=`<div class="ov"><div class="box"><h2>MENU</h2>${lvMenu()}<div class="trow"><div>밝기 ${brightSeg()}</div><label><input type="checkbox" data-set="glow" ${s.glow?'checked':''}>눌러 볼 곳 반짝임</label><label><input type="checkbox" data-set="tension" ${s.tension!==false?'checked':''}>긴장감 연출 · 추격 게이지</label></div><div class="trow"><div>${sndBtn()} ${musBtn()} ${fxBtn()}</div><label>음량 <input type="range" min="0" max="100" value="${Math.round((s.vol==null?.6:s.vol)*100)}" data-act="sndVol" style="width:150px"></label></div><div class="inrow"><button class="btn ghost sm" data-act="sndtest">소리 확인</button><button class="btn ghost sm" data-act="sfxTest">자물쇠 소리 확인</button><span class="small" data-audio-status>소리 상태: ${ZV.AUDIO.status()}</span></div><div class="inrow"><button class="btn" data-act="csvme">내 기록 CSV</button><button class="btn ghost" data-act="teacher">교사 설정</button><button class="btn ghost" data-act="home">처음으로</button><button class="btn ghost" data-act="close">닫기</button></div></div></div>`;}
 
 /* ---------- 엔딩 ---------- */
 /* 12차: 차시를 나눈 경우, 이번 차시 구역을 다 통과하면 "N차시 완료" 화면. 마지막 차시까지 7구역을 모두 풀면 원래의 탈출 엔딩. */
@@ -116,7 +117,7 @@ function startGame(name){if(ZV.S.profiles[name]&&ZV.lvTouched)ZV.S.profiles[name
 function resumeGame(){const p=ZV.prof(),P=ZV.part(),moved=syncPart();if(ZV.allDone()&&p.partEnd&&p.partEnd[P.key]){ZV.showEnding();return;}
  if(ZV.allDone()&&!p.partEnd&&p.finishedAt){ZV.showEnding();return;}   /* 11차 이전에 탈출까지 마친 기록 */
  const G=ZV.G();G.sel=null;ZV.renderGame();const st=ZV.curStage();
- const go=()=>{if(!G.seen[st.id]){G.seen[st.id]=1;ZV.save();ZV.say(st.intro,()=>ZV.evCheck('enter'));}else ZV.say('……다시 돌아왔다.');};
+ const go=()=>{if(!G.seen[st.id]){G.seen[st.id]=1;ZV.save();ZV.say(st.intro,()=>ZV.evCheck('enter'));}else{ZV.say('……다시 돌아왔다.');ZV.evCheck('solved');}};   /* 17차: 정답 직후 화면이 꺼져 놓친 사건이 있으면 이어서 보여 준다 */
  if(moved&&P.no>1)ZV.dialog(PARTSTART(P),go);else go();}
 const ACT={
  bright:t=>{setBright(+t.dataset.v);if(ZV.screen==='title')titleScreen();else if(ov.innerHTML.includes('MENU'))menuOpen();},
@@ -129,7 +130,7 @@ const ACT={
  backGame:()=>{ZV.renderGame();ZV.say('……다시 돌아왔다.');},
  prop:t=>ZV.tapProp(t.dataset.p),
  navL:()=>ZV.navWall(-1),navR:()=>ZV.navWall(1),narrTap:()=>ZV.narrTap(),dlgTap:()=>ZV.dlgTap(),
- itemTap:t=>{if(ZV.using||ZV.narrBusy())return;const id=t.dataset.i,G=ZV.G();if(id==='memo'&&ZV.memoOpen){G.sel=null;ZV.drawInv();ZV.memoOpen();return;}   /* 16차: 쪽지는 눌러서 펼쳐 본다 */if(G.sel&&G.sel!==id&&ZV.combine(G.sel,id))return;   /* 13차: 든 물건으로 다른 물건을 누르면 합치기 */
+ itemTap:t=>{if(ZV.using)return;if(ZV.narrBusy()){ZV.narrTap();return;}const id=t.dataset.i,G=ZV.G();if(id==='memo'&&ZV.memoOpen){G.sel=null;ZV.drawInv();ZV.memoOpen();return;}   /* 16차: 쪽지는 눌러서 펼쳐 본다 */if(G.sel&&G.sel!==id&&ZV.combine(G.sel,id))return;   /* 13차: 든 물건으로 다른 물건을 누르면 합치기 */
   G.sel=G.sel===id?null:id;ZV.drawInv();const nj=ZV.jo(ZV.ITEM[id].n,'을','를');ZV.say(G.sel?`${nj} 열쇠고리에서 꺼내 들었다. ${ZV.itemDesc(id)}`:`${nj} 다시 열쇠고리에 걸었다.`);},
  introSnd:()=>{const v=$('#iv');if(!v)return;v.muted=!v.muted;if(v.paused)v.play().catch(()=>{});const b=$('#isnd');if(b)b.textContent=v.muted?'🔇 영상 소리 켜기':'🔊 영상 소리 끄기';},
  introPlay:()=>{const v=$('#iv');if(!v)return;v.play().then(()=>{const p=$('#iplay');if(p)p.hidden=true;}).catch(()=>{});},
@@ -161,13 +162,20 @@ document.addEventListener('change',e=>{const t=e.target,s=ZV.S.settings;
  if(t.dataset.set){const k=t.dataset.set;if(t.type==='checkbox')s[k]=t.checked;else if(k==='cur'||k==='pin'||k==='part')s[k]=t.value||s[k];else s[k]=Math.max(0,+t.value||0);if(k==='part')s.partNo=1;ZV.save();if(k==='cur'||k==='part'||k==='partNo')teacher();}
  else if(t.dataset.off){s.off[t.dataset.off]=!t.checked;ZV.save();}
  else if(t.dataset.par){const[id,k]=t.dataset.par.split('.');s.params[id]=s.params[id]||{};s.params[id][k]=+t.value;ZV.save();teacher();}});
-document.addEventListener('keydown',e=>{if(ZV.screen!=='game'||!pz.hidden||ov.innerHTML)return;if(e.key==='ArrowLeft')ZV.navWall(-1);else if(e.key==='ArrowRight')ZV.navWall(1);});
+/* 17차: 키보드 — Enter·Space 로 글 넘기기, Esc 로 창 닫기, 이름 칸에서 Enter 로 시작 */
+document.addEventListener('keydown',e=>{const k=e.key,el=e.target,inField=/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName||''),next=k==='Enter'||k===' ';
+ if(inField){if(k==='Enter'&&el.id==='nm')ACT.start();else if(k==='Escape')el.blur();return;}
+ const unfocus=()=>{e.preventDefault();const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();};
+ if(document.getElementById('dlgV')){if(next&&!(ZV.dlgAsk&&ZV.dlgAsk())){unfocus();ZV.dlgTap();}return;}
+ if(k==='Escape'){if(ov.innerHTML){const c=ov.querySelector('[data-act=close],[data-act=recClose]');if(c)c.click();}else if(!pz.hidden)closePuzzle();return;}
+ if(ZV.screen!=='game'||!pz.hidden||ov.innerHTML)return;
+ if(k==='ArrowLeft')ZV.navWall(-1);else if(k==='ArrowRight')ZV.navWall(1);else if(next&&ZV.narrBusy()){unfocus();ZV.narrTap();}});
 
 /* ---------- 시계 ---------- */
 let saveN=0;
 setInterval(()=>{if(document.visibilityState!=='visible')return;const p=ZV.prof();
- if(ZV.screen==='game'&&p){p.totalSecs++;if(ZV.CUR&&!pz.hidden){const st=ZV.rs(ZV.CUR.id);if(!st.solved){st.secs++;updHint();}}
-  const lim=ZV.S.settings.limitMin*60;if(lim>0&&p.totalSecs===lim&&!p.timeUp){p.timeUp=true;ZV.save();ov.innerHTML='<div class="ov"><div class="box"><h2>시간 종료</h2><p>제한 시간이 끝났어요. 계속 풀어도 기록은 남아요.</p><div class="inrow"><button class="btn" data-act="close">계속 풀기</button></div></div></div>';}}
+ if(ZV.screen==='game'&&p){p.totalSecs++;ZV.chaseTick&&ZV.chaseTick();if(ZV.CUR&&!pz.hidden){const st=ZV.rs(ZV.CUR.id);if(!st.solved){st.secs++;updHint();}}
+  const lim=ZV.S.settings.limitMin*60;if(lim>0&&p.totalSecs>=lim&&!p.timeUp&&!ov.innerHTML){p.timeUp=true;ZV.save();ov.innerHTML='<div class="ov"><div class="box"><h2>시간 종료</h2><p>제한 시간이 끝났어요. 계속 풀어도 기록은 남아요.</p><div class="inrow"><button class="btn" data-act="close">계속 풀기</button></div></div></div>';}}
  ZV.tickTm();if(++saveN%5===0)ZV.save();},1000);
 addEventListener('beforeunload',ZV.save);
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});

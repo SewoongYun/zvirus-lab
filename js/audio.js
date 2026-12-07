@@ -127,6 +127,9 @@ A.sfx=function(name,delay=0){if(!S().sound||S().effects===false||!A.ctx||A.ctx.s
  else if(name==='knock'){[0,.28,.56].forEach(d=>{tone(T+d,'sine',95,45,.22,.7);burst(T+d,300,1.5,.12,.5);});}
  else if(name==='static'){burst(T,3200,.6,.5,.22);burst(T+.18,6000,1,.3,.16);}
  else if(name==='paper'){burst(T,4200,1.2,.16,.2);burst(T+.12,2600,1.5,.2,.16);}
- else if(name==='sting'){tone(T,'sine',220,208,.9,.14);tone(T,'sine',311,300,.9,.1);}};
+ else if(name==='sting'){tone(T,'sine',220,208,.9,.14);tone(T,'sine',311,300,.9,.1);}
+ /* 17차: 문제 창 안의 정답(밝은 두 음) · 오답(낮고 짧게) */
+ else if(name==='chime'){burst(T,5200,4,.04,.18);tone(T,'sine',659,660,.22,.15);tone(T+.11,'sine',988,990,.36,.15);}
+ else if(name==='deny'){burst(T,420,2,.08,.22);tone(T,'square',165,110,.2,.06,700);}};
 ZV.BACT.sndVol=t=>A.setVol(+t.value/100);
 })();

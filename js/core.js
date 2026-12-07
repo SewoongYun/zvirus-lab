@@ -1,7 +1,7 @@
-/* 좀비바이러스 연구실 — 공통 코드 (15차) */
+/* 좀비바이러스 연구실 — 공통 코드 (17차) */
 (function(){
 'use strict';
-const ZV=window.ZV={VER:16,KEY:'starshard_math_escape'};   /* 저장 키는 차수가 바뀌어도 그대로 → 이전 차수 기록이 이어짐 */
+const ZV=window.ZV={VER:17,KEY:'starshard_math_escape'};   /* 저장 키는 차수가 바뀌어도 그대로 → 이전 차수 기록이 이어짐 */
 ZV.$=(s,r=document)=>r.querySelector(s);
 ZV.esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 ZV.clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -54,7 +54,7 @@ ZV.stageUnlocked=function(i){if(!ZV.S.settings.lock)return true;const L=ZV.stage
 ZV.same=(kind,inp,v)=>kind==='int'||kind==='pq'?inp===v:kind==='dec2'?Math.abs(inp-v)<0.0051:Math.abs(inp-v)<0.00006;
 ZV.ansText=a=>a.kind==='pq'?`${a.p}/${a.q} → ${a.p}+${a.q} = ${a.v}`:a.kind==='dec2'?a.v.toFixed(2):a.kind==='dec4'?a.v.toFixed(4):String(a.v);
 ZV.ansPlain=a=>String(a.kind==='dec2'?a.v.toFixed(2):a.kind==='dec4'?a.v.toFixed(4):a.v);
-ZV.judge=function(B,raw){const a=B.ans,k=a.kind,t=raw.replace(/\s/g,'');
+ZV.judge=function(B,raw){const a=B.ans,k=a.kind,t=raw.replace(/\s/g,'').replace(/[−–—﹣－]/g,'-');
  if(!t)return{ok:false,msg:'답을 입력해 주세요.'};
  if(k==='pq'&&t.includes('/'))return{ok:false,msg:'p/q 모양이 아니라, p+q를 계산한 <b>하나의 수</b>를 입력해야 해요. (예: 3/8 → 11)'};
  const v=Number(t);if(!isFinite(v))return{ok:false,msg:'숫자만 입력할 수 있어요.'};
@@ -66,8 +66,8 @@ ZV.judge=function(B,raw){const a=B.ans,k=a.kind,t=raw.replace(/\s/g,'');
  return{ok:false,msg:'아직 아니에요. 실험대와 힌트를 활용해 다시 생각해 보세요.'};};
 
 /* ---------- 답 형식 ---------- */
-ZV.INT={kind:'int',rule:'답은 <b>자연수 하나</b>(가짓수)를 입력합니다.',ex:'예: 가짓수가 12가지이면 → <b>12</b>'};
-ZV.PQ={kind:'pq',rule:'확률을 <b>기약분수 p/q</b>로 나타낸 뒤 <b>p+q의 값</b>을 입력합니다.',ex:'예: 3/8 이면 → 3 + 8 = <b>11</b>'};
+ZV.INT={kind:'int',rule:'답은 <b>자연수 하나</b>를 입력합니다.',ex:'예: 12가지(또는 12번, 12개)이면 → <b>12</b>'};
+ZV.PQ={kind:'pq',rule:'구한 값을 <b>기약분수 p/q</b>로 나타낸 뒤 <b>p+q의 값</b>을 입력합니다.',ex:'예: 3/8 이면 → 3 + 8 = <b>11</b>'};
 ZV.DEC4={kind:'dec4',rule:'<b>소수 넷째 자리</b>까지 입력합니다. (표준정규분포표의 값을 그대로 더하고 빼서 구해요)',ex:'예: 0.3413 + 0.1915 = 0.5328 → <b>0.5328</b>'};
 ZV.DEC2={kind:'dec2',rule:'<b>소수 둘째 자리</b>까지 입력합니다. (셋째 자리에서 반올림. 정수이면 12처럼 써도 돼요)',ex:'예: 12.345 → <b>12.35</b>'};
 ZV.DEC4R={kind:'dec4',rule:'<b>소수 넷째 자리</b>까지 입력합니다. (다섯째 자리에서 반올림)',ex:'예: 0.12345 → <b>0.1235</b>'};
