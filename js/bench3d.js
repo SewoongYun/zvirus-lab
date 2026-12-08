@@ -9,13 +9,13 @@ css.textContent=`
 .b3{position:relative;height:190px;max-width:420px;margin:8px 0;border-radius:10px;background:radial-gradient(ellipse at 50% 30%,#24362b,#0a120d);perspective:700px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;--rx:-24deg;--ry:-26deg}
 .b3.sm{height:156px}.b3:active{cursor:grabbing}
 .b3w{position:absolute;left:50%;top:72%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry))}
-.b3tip{position:absolute;right:8px;top:6px;font-size:11px;color:#9fc29e;pointer-events:none}
-.b3fl{position:absolute;background:rgba(123,224,74,.09);border:1px solid rgba(123,224,74,.35);transform:rotateX(90deg)}
-.b3lb{position:absolute;left:0;top:0;color:#eaffe0;font-size:11px;font-weight:700;white-space:nowrap}
+.b3tip{position:absolute;right:8px;top:6px;font-size:11px;color:#b7b588;pointer-events:none}
+.b3fl{position:absolute;background:rgba(201,212,106,.09);border:1px solid rgba(201,212,106,.35);transform:rotateX(90deg)}
+.b3lb{position:absolute;left:0;top:0;color:#f6efcf;font-size:11px;font-weight:700;white-space:nowrap}
 .b3lb.gd{color:#ffd84a}
 .b3bar{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 .b3bar i{position:absolute;display:block;box-sizing:border-box;border:1px solid rgba(0,0,0,.25)}
-.b3bar .f{background:#4fae3a}.b3bar .s{background:#2f7d3a}.b3bar .t{background:#93ea6c}
+.b3bar .f{background:#4fae3a}.b3bar .s{background:#6b7136}.b3bar .t{background:#93ea6c}
 .b3bar.gd .f{background:#e2b230}.b3bar.gd .s{background:#a98215}.b3bar.gd .t{background:#ffe27a}
 .dc,.dcr{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 .dcr{transition:transform .9s cubic-bezier(.2,.8,.3,1)}
@@ -31,7 +31,7 @@ css.textContent=`
 .jdot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin:0 2px}
 .jdot.r{background:#d23f3f}.jdot.b{background:#3f78d2}
 .pcard.up{animation:b3flip .55s ease-out}
-@keyframes b3flip{0%{transform:perspective(320px) translateY(-14px) rotateY(180deg);background:#44564a;color:transparent}55%{background:#44564a;color:transparent}56%{background:var(--acid)}100%{transform:perspective(320px) rotateY(0)}}
+@keyframes b3flip{0%{transform:perspective(320px) translateY(-14px) rotateY(180deg);background:#4a4630;color:transparent}55%{background:#4a4630;color:transparent}56%{background:var(--acid)}100%{transform:perspective(320px) rotateY(0)}}
 `;
 document.head.appendChild(css);
 

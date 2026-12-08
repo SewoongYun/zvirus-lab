@@ -118,6 +118,7 @@ setInterval(A.wake,1200);
 A.sfx=function(name,delay=0){if(!S().sound||S().effects===false||!A.ctx||A.ctx.state!=='running'||!A.G)return;const c=A.ctx,T=c.currentTime+.03+delay,out=A.sfxOut;
  const burst=(t,f,q,len,peak)=>{const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=A.G.noiseBuf;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=q;s.connect(b);b.connect(g);g.connect(out);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.start(t);s.stop(t+len+.05);};
  const tone=(t,type,f0,f1,len,peak,lp)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);let n=o;if(lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.connect(f);n=f;}n.connect(g);g.connect(out);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len+.05);};
+ if(name==="key"){tone(T,"square",1250,1180,.05,.05,3200);burst(T,5200,8,.02,.12);return;}   /* 18차: 무전기 키 누름 */
  if(name==='unlock'){burst(T,3600,6,.05,.5);burst(T+.13,2800,6,.05,.45);tone(T+.2,'sawtooth',170,330,.28,.1,900);burst(T+.5,900,3,.12,.6);tone(T+.5,'sine',95,48,.35,.55);}
  else if(name==='door'){burst(T,5200,.7,1.5,.5);tone(T,'sawtooth',130,55,1.1,.12,520);tone(T+.05,'sine',60,36,1.3,.5);burst(T+.85,700,2.5,.2,.6);tone(T+.85,'sine',80,40,.5,.6);}
  /* 13차: 틀린 암호·순서(삐-삐-) / 전원 복구(웅— 올라가는 소리) */

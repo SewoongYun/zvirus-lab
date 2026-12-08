@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 const ZV=window.ZV,{nCr,TBL}=ZV;
-const INK='#2a3a2e',RED='#d23f3f',BLU='#3f78d2',YEL='#e2b230',GRN='#2f7d3a',SOFT='#cfd9cd',PAPER='#f6f2e4';
+const INK='#3a3a22',RED='#d23f3f',BLU='#3f78d2',YEL='#e2b230',GRN='#6b7136',SOFT='#cfd9cd',PAPER='#f6f2e4';
 const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||11}" text-anchor="${o.a||'middle'}" fill="${o.c||INK}" font-weight="${o.w||600}">${s}</text>`;
 const R=(x,y,w,h,f,o={})=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx==null?3:o.rx}" fill="${f}" stroke="${o.s||INK}" stroke-width="${o.sw||1}"/>`;
 const Ci=(x,y,r,f,o={})=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${o.s||INK}" stroke-width="${o.sw||1}"/>`;

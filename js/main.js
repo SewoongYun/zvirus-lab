@@ -17,7 +17,7 @@ ZV.tickTm=function(){const p=ZV.prof();if(!p)return;const lim=ZV.S.settings.limi
 /* ---------- 제목 ---------- */
 function titleScreen(){if(!ZV.lvTouched){const p0=ZV.S.profiles[ZV.S.cur];if(p0&&p0.lv)ZV.lvPick=p0.lv;}   /* 17차: 이어 할 이름의 난이도를 그대로 보여 준다 */
  ZV.screen='title';ZV.introOn=false;document.body.classList.remove('introing');ZV.CUR=null;applyBody();pz.hidden=true;pz.innerHTML='';ov.innerHTML='';const names=Object.keys(ZV.S.profiles);
- const bio=`<svg class="bio" viewBox="-50 -50 100 100" aria-hidden="true">${[90,210,330].map(a=>{const r=a*Math.PI/180;return`<circle cx="${(19*Math.cos(r)).toFixed(1)}" cy="${(19*Math.sin(r)).toFixed(1)}" r="17" fill="none" stroke="#7be04a" stroke-width="6"/>`;}).join('')}<circle r="7" fill="#0a0f0a" stroke="#7be04a" stroke-width="4"/><circle r="2" fill="#7be04a"/></svg>`;
+ const bio=`<svg class="bio" viewBox="-50 -50 100 100" aria-hidden="true">${[90,210,330].map(a=>{const r=a*Math.PI/180;return`<circle cx="${(19*Math.cos(r)).toFixed(1)}" cy="${(19*Math.sin(r)).toFixed(1)}" r="17" fill="none" stroke="#c9d46a" stroke-width="6"/>`;}).join('')}<circle r="7" fill="#0a0f0a" stroke="#c9d46a" stroke-width="4"/><circle r="2" fill="#c9d46a"/></svg>`;
  app.innerHTML=`<div class="titlebg"><div class="titlebox"><div class="small ver">${ZV.VER}차</div>${bio}<h1 class="logo">Z-VIRUS</h1><div class="logo2">좀비바이러스 연구실</div><div class="sub">확률과 통계 방탈출 · 2022 개정 교육과정</div>
  <p class="tinfo">2094년, 정체불명의 Z-Virus로 인류의 90%가 좀비가 되었다. 봉쇄된 연구동 지하에서 수학 자물쇠를 풀고 해독제를 완성해 탈출하라.</p>
  ${(()=>{const P=ZV.part();return P.of>1?`<p><span class="pill partp">이번 시간: ${P.no}차시 / ${P.of} · ${P.name}</span></p>`:'';})()}
@@ -37,7 +37,7 @@ ZV.openPuzzle=function(pid){const R=ZV.RM[pid],P=ZV.getParams(pid),B=ZV.buildPz(
  <section class="card"><h3><span class="no">3</span>답 넣는 법</h3><div class="fmt">${B.fmt.rule}<div class="ex">${B.fmt.ex}</div></div></section>
  <section class="card"><h3><span class="no">4</span>실험대</h3><ul class="steps" id="steps"></ul><div class="bench" id="bench"></div></section>
  <section class="card"><h3><span class="no">5</span>자물쇠 (답 입력)</h3>
- <div class="lock"><input id="ans" inputmode="${B.fmt&&B.fmt.neg?'text':'decimal'}" autocomplete="off" placeholder="답" ${st.solved?'disabled value="'+ZV.ansPlain(B.ans)+'"':''}><button class="btn" data-act="submit" ${st.solved?'disabled':''}>열어 보기</button></div>
+ <div class="lock dev"><div class="dvtop"><span class="ant"></span><span class="dknob"></span><span class="rled"></span><span class="tmr">${ZV.PXART?ZV.PXART.haz():''}<b>--:--</b></span></div><div class="lcd"><input id="ans" inputmode="${B.fmt&&B.fmt.neg?'text':'decimal'}" autocomplete="off" placeholder="답" ${st.solved?'disabled value="'+ZV.ansPlain(B.ans)+'"':''}><span class="lcdt">답 입력 · 1 2 3</span></div><div class="dvkeys">${ZV.keypadHTML?ZV.keypadHTML(st.solved):''}</div><button class="btn kopen" data-act="submit" ${st.solved?'disabled':''}>열어 보기</button></div>
  <div class="fb ${st.solved?'ok':''}" id="fb">${st.solved?'이미 푼 자물쇠예요. (정답 확인 완료)':''}</div>
  ${ZV.S.settings.showAns?`<div class="demo">시연용 정답 표시: <b>${ZV.ansText(B.ans)}</b></div>`:''}
  <div class="hintbox"><div id="hints"></div><button class="btn ghost sm" data-act="hint" id="hbtn"></button></div><div id="after"></div></section></div>`;

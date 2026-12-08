@@ -66,7 +66,7 @@ function cur(){for(;;){const l=DL.q[DL.i];if(l&&!Array.isArray(l)&&typeof l==='o
 function dlgEnd(){clearInterval(DL.t);const f=DL.cb;DL=null;$('#ov').innerHTML='';if(f)f();}
 function dlgLine(){let l=cur();if(l===undefined){dlgEnd();return;}const isAsk=!Array.isArray(l)&&typeof l==='object';
  if(typeof l==='string')l=['',l];if(isAsk)l=[l.who||'dojin',l.ask,l];
- const R=ZV.CAST[l[0]]||{n:'',c:'#7be04a'},n=$('#dlgN');n.textContent=R.n;n.style.color=R.c;dlgPor(l[0]);
+ const R=ZV.CAST[l[0]]||{n:'',c:'#c9d46a'},n=$('#dlgN');n.textContent=R.n;n.style.color=R.c;dlgPor(l[0]);
  $('#dlgT').textContent=isAsk?'선택':R.tag||(R.radio?'무전':'');$('#dlgRd').style.visibility=R.radio&&!isAsk?'':'hidden';
  DL.ask=isAsk?l[2]:null;const C=$('#dlgC'),v=$('#dlgV');v.classList.toggle('asking',isAsk);
  C.innerHTML=isAsk?l[2].opts.map((o,i)=>`<button class="chb" data-act="dlgPick" data-i="${i}">${o[0]}</button>`).join(''):'';

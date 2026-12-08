@@ -23,7 +23,7 @@ ZV.renderGame=function(){render0();const fr=$('#frame');if(!fr)return;
  chDraw();};
 
 /* ================= ② 정답 · 오답 손맛 (main.js 의 submit 이 부른다) ================= */
-const LOCKSVG='<svg class="okico" viewBox="0 0 24 24" aria-hidden="true"><path class="sh" d="M7.5 11V7.5a4.5 4.5 0 0 1 9 0V11" fill="none" stroke="#2f7d3a" stroke-width="2.4" stroke-linecap="round"/><rect x="4.5" y="10.5" width="15" height="11" rx="2.2" fill="#2f7d3a"/><circle cx="12" cy="15.4" r="1.7" fill="#d6ecd8"/><path d="M12 16v2.6" stroke="#d6ecd8" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const LOCKSVG='<svg class="okico" viewBox="0 0 24 24" aria-hidden="true"><path class="sh" d="M7.5 11V7.5a4.5 4.5 0 0 1 9 0V11" fill="none" stroke="#6b7136" stroke-width="2.4" stroke-linecap="round"/><rect x="4.5" y="10.5" width="15" height="11" rx="2.2" fill="#6b7136"/><circle cx="12" cy="15.4" r="1.7" fill="#e2e3b4"/><path d="M12 16v2.6" stroke="#e2e3b4" stroke-width="1.6" stroke-linecap="round"/></svg>';
 ZV.fxAnswer=function(ok){const lock=document.querySelector('#pz .lock'),fb=$('#fb'),A=ZV.AUDIO;
  if(ok){vib([30,50,90]);A&&A.sfx('chime');if(!calm())fxc(lock,'jok',950);if(fb)fb.insertAdjacentHTML('afterbegin',LOCKSVG);}
  else{vib(70);A&&A.sfx('deny');if(!calm())fxc(lock,'jbad',460);}
