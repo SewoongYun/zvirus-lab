@@ -68,6 +68,7 @@ function boardHTML(o){o=o||{};const P=matchMedia('(max-aspect-ratio:1/1)').match
   <svg class="strs" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>
   ${I.map(card).join('')}${center}
  </div>
+ ${ZV.devRow?ZV.devRow():''}
  <p class="small bdtip">사진을 누르면 기록물을 다시 읽을 수 있어요. 2·4·6구역 기록물은 <b>환기구</b> 안에 숨어 있어요.</p>
  <div class="bdf">${foot}</div></div></div>`;}
 

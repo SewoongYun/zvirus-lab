@@ -1,7 +1,7 @@
 /* 좀비바이러스 연구실 — 공통 코드 (18차) */
 (function(){
 'use strict';
-const ZV=window.ZV={VER:18,KEY:'starshard_math_escape'};   /* 저장 키는 차수가 바뀌어도 그대로 → 이전 차수 기록이 이어짐 */
+const ZV=window.ZV={VER:19,KEY:'starshard_math_escape'};   /* 저장 키는 차수가 바뀌어도 그대로 → 이전 차수 기록이 이어짐 */
 ZV.$=(s,r=document)=>r.querySelector(s);
 ZV.esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 ZV.clamp=(v,a,b)=>Math.min(b,Math.max(a,v));

@@ -135,7 +135,7 @@ ZV.evCheck=function(kind){const st=ZV.curStage(),G=ZV.G(),L=st&&st.evs;if(!L||ZV
   if(!ok)continue;G.flags[key]=1;ZV.save();
   const fr=$('#frame');if(fr&&ev.fx){fr.classList.add('ev-'+ev.fx);setTimeout(()=>fr.classList.remove('ev-'+ev.fx),ev.fx==='dark'?2600:1300);}
   if(ev.sfx)ZV.AUDIO&&ZV.AUDIO.sfx(ev.sfx);
-  ZV.using=true;setTimeout(()=>{ZV.using=false;ZV.dialog(ev.lines,()=>{});},ev.fx==='dark'?900:350);return true;}   /* 17차: 사건 대화가 뜨기 직전의 짧은 틈에 다른 것을 눌러 화면이 겹치지 않게 */
+  ZV.using=true;setTimeout(()=>{ZV.using=false;ZV.dialog(ev.lines,()=>{if(ev.dev&&ZV.devOpen)ZV.devOpen(ev.dev,{after:ev.after});});},ev.fx==='dark'?900:350);return true;}   /* 19차: dev = 대화 뒤에 여는 극중 장치(media.js) */   /* 17차: 사건 대화가 뜨기 직전의 짧은 틈에 다른 것을 눌러 화면이 겹치지 않게 */
  return false;};
 
 /* ================= 결말 3가지 =================
@@ -146,6 +146,7 @@ ZV.endInfo=function(){const c=ZV.recCount(),k=ch('end')==='burn'?'B':c.n>=c.need
 ZV.finale=function(){const c=ZV.recCount(),told=ch('kang')==='tell',tr=ch('trust');
  const A=[['dojin','소장님. 결과는 제가 들고 나갑니다. 과정도 같이요.'],['boss','……후회할 걸세, 도진.'],['yeon','수동 개방 실행! 출구가 열려요!'],'지상의 빛이 쏟아졌다. 구조대 옆에, 조사단이 기다리고 있었다.',
    '봉쇄 명령서, 삭제 요청 로그, 피험자 명부……. 종이들이 시간 순서대로 탁자 위에 놓였다. 02:05, 02:10, 02:47.',
+   {if:()=>!!FL()['md:mp3'],then:['마지막으로 MP3 플레이어의 녹음 파일이 재생되었다. "이송은 없다. 결박을 풀고, 5분 뒤에 봉쇄한다."','조사실이 조용해졌다. 한 소장은 더 이상 아무 말도 하지 않았다.']},   /* 19차 */
    told?'구조대는 전원이 끊긴 지하 2층 경비실에서 강 반장을 찾아냈다.':['kang','부하들 이름을 기록에 남길 수 있게 됐군. ……고맙다.'],
    ['minjun','제가 틀렸어요. 소장님은 저를 살린 게 아니라…… 자기편 증인을 한 명 골라 둔 거였어요.'],['yeon','해독제는 해독제대로, 진실은 진실대로. 둘 다 지상에 올라왔어요, 도진 씨.']];
  const C=[['dojin','기록은 들고 나갑니다.'],['boss','……마음대로 하게.'],['yeon','수동 개방 실행! 출구가 열려요!'],'지상에서 조사단이 기록을 받아 들었다. 그러나 종이는 몇 장뿐이었다.','"이것만으로는 시간 순서를 맞출 수 없습니다. 증거 불충분으로 종결합니다."',
@@ -157,6 +158,7 @@ ZV.finale=function(){const c=ZV.recCount(),told=ch('kang')==='tell',tr=ch('trust
   ['yeon','도진 씨, 수동 개방은 제가 개인 채널로 열어 드릴 수 있어요. 누르지 않아도 나올 수 있어요.'],
   told?'인터폰은 조용했다. 강 반장의 회선은 끊긴 지 오래다.':['kang','결정은 네 몫이다. 네 가방에 든 종이가 몇 장인지는 네가 제일 잘 알겠지.'],
   ['minjun',tr==='minjun'?'도진 씨도 소장님을 믿으셨잖아요. ……그런데 저도, 이제는 잘 모르겠어요.':'도진 씨……. 저는 소장님을 믿고 싶어요. 그런데…… 이제는 잘 모르겠어요.'],
+  {if:()=>!!FL()['md:mp3'],then:[['dojin','(가방 속에는 종이만 있는 게 아니야. 소장님의 목소리도 들어 있어.)']]},   /* 19차 */
   {ask:`(가방 속 기록물은 ${c.n}장 / 전체 ${c.of}장. ……어떻게 할까.)`,key:'end',opts:[['기록을 들고 나간다 (수동 개방)','keep',()=>ZV.recCount().n>=ZV.recCount().need?A:C],['기록을 소각한다 (소장의 지시)','burn',B]]}];};
 
 /* ================= 긴장감 연출 (뒤 구역일수록 강하게 · 잔인한 장면 없음) =================

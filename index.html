@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<title>좀비바이러스 연구실 · 확통 방탈출 18차</title>
+<title>좀비바이러스 연구실 · 확통 방탈출 19차</title>
 <style>
 :root{--bg:#14150b;--card:#e2e9e0;--ink:#101a14;--mut:#4a4630;--line:#8da08f;--g:#6b7136;--g2:#3a3f1a;--acid:#e6f27c;--warn:#d98a1c;--bad:#d23f3f;--soft:#cfd9cd;--gold:#ffd84a;--tox:#c9d46a;--sb:1;--vg:.5;
   --font:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','Segoe UI',system-ui,sans-serif}
@@ -551,6 +551,39 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;ba
 .frame.siren .vig{box-shadow:inset 0 0 70px rgba(230,40,20,.75);animation:siren 1.1s steps(2) infinite}
 @keyframes siren{50%{box-shadow:inset 0 0 18px rgba(230,40,20,.15)}}
 @media (prefers-reduced-motion:reduce){.kn.fan.on svg,.dkc.need .kn,.dkc.need .tg,.dkc.need em,.dustv,.frame.siren .vig{animation:none}}
+/* 19차: 극중 장치 (js/media.js) — 낡은 휴대폰 · 카세트 녹음기 · MP3 플레이어 */
+.devv{background:radial-gradient(ellipse at 50% 38%,rgba(46,34,14,.94),rgba(3,3,2,.985) 62%);overflow-y:auto}
+.dvw{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 10px 18px;min-height:100%;justify-content:center}
+.dvt{text-align:center}.dvt b{display:block;color:var(--red);letter-spacing:.2em;font-size:14px;text-shadow:0 0 8px rgba(212,67,46,.6)}.dvt i{font-style:normal;font-size:12px;color:#a9a57c}
+.dvbox{position:relative;flex:none;margin:6px 0 16px;filter:drop-shadow(0 22px 26px #000) drop-shadow(0 0 1px #000)}
+.dvbox.phone{width:min(58vw,240px,25vh);transform:rotate(-7deg)}.dvbox.tape{width:min(62vw,280px,31vh)}.dvbox.mp3{width:min(94vw,560px)}
+.dvbox svg{position:absolute;inset:0;width:100%;height:100%;display:block}.dvbox .dart{pointer-events:none}.dvbox .dtop{pointer-events:none}
+.dvbox text{font-family:'GalmuriMono11','Galmuri11',monospace;font-weight:700}
+.dscr{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;font-family:'GalmuriMono11','Galmuri11',monospace;line-height:1.25}
+.phone .dscr{color:#b8e0a0;font-size:clamp(9px,2.6vw,12px);gap:4px;background:radial-gradient(ellipse at 50% 30%,rgba(120,200,110,.18),transparent 70%);text-shadow:0 0 4px rgba(150,230,130,.6);padding:4px}
+.phone .dscr b{font-size:1.15em}.phone .dscr .msg{color:#e8f0d0;font-size:.92em;border-top:1px dashed rgba(184,224,160,.4);padding-top:4px}.phone .dscr small{opacity:.7}
+.tape .dscr{background:#140b03;color:#ffb347;font-size:clamp(8px,2.2vw,11px);text-shadow:0 0 5px #ff9a20}
+.mp3 .dscr{color:#cfd6ff;font-size:clamp(8px,2.1vw,13px);gap:2px;background:linear-gradient(180deg,transparent 30%,rgba(40,60,255,.85) 32%,rgba(70,40,200,.85) 68%,transparent 70%);text-shadow:0 0 4px #7f8cff}
+.mp3 .dscr .band{color:#fff;font-size:1.1em;letter-spacing:.04em;white-space:nowrap}.mp3 .dscr small{opacity:.75;white-space:nowrap}
+.dglass{position:absolute;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(255,170,60,.0),transparent 70%);transition:background .4s}
+.tape.playing .dglass{background:radial-gradient(ellipse at 50% 55%,rgba(255,170,60,.45),rgba(255,120,20,.08) 70%);animation:tglow 1.3s ease-in-out infinite alternate}
+@keyframes tglow{to{opacity:.65}}
+.reel{transform-box:fill-box;transform-origin:center}.tape.playing .reel{animation:reel 1.4s steps(8) infinite}.tape.rew .reel{animation:reel .3s steps(8) infinite reverse}
+@keyframes reel{to{transform:rotate(360deg)}}
+.phone.ringing{animation:vib .16s steps(2) infinite}@keyframes vib{0%{transform:rotate(-7deg) translateX(-2px)}100%{transform:rotate(-6deg) translateX(2px)}}
+.mp3.playing .dscr .band{animation:needt 1s steps(1) infinite}
+.dscr .blink{animation:needt .7s steps(1) infinite;font-style:normal}
+.dkey{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;border-radius:2px}
+.dkey.next{outline:2px solid #ffd24a;outline-offset:2px;animation:needo .8s steps(1) infinite}.dkey.hit{background:rgba(255,255,255,.25);animation:none}
+.dsub{width:min(94vw,560px);min-height:96px;max-height:30vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:10px 12px;cursor:pointer;
+ background:var(--scan),#0b0d07;border:4px solid var(--bez);box-shadow:0 0 0 2px var(--dk),inset 0 0 14px #000}
+.sl{font-size:15px;line-height:1.5;color:#e8e4cc;animation:slin .35s ease-out}.sl b{display:block;font-size:12px;letter-spacing:.06em}.sl.nar span{color:#a9a57c;font-style:italic}.sl.old{opacity:.45;font-size:13px}
+@keyframes slin{from{opacity:0;transform:translateY(6px)}}
+.dhint{margin:0;color:#ffd24a;font-size:13px;text-align:center;min-height:1.2em}
+.dnote{color:#a9a57c;margin:0;text-align:center}
+#dvClose.pulse{animation:needo .9s steps(1) 4;outline:2px solid #ffd24a;outline-offset:3px}
+.bdrec{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0 0}.bdrec span{font-size:12px;color:var(--red);letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){.phone.ringing,.tape.playing .reel,.tape.rew .reel,.tape.playing .dglass,.dkey.next,.mp3.playing .dscr .band,.dscr .blink,.sl{animation:none}}
 /* 18차: 조사 현황판 (js/board.js) — 낡은 나무 책상 · 지도 조각 · 돋보기 · 커피잔 · 사진 · 빨간 실 */
 #fileB.ping{animation:bping 1s steps(2) infinite}@keyframes bping{50%{background:#ffd84a;color:#3a0a04;box-shadow:0 0 12px #ffd84a,0 2px 0 var(--dk)}}
 .bdv{align-items:center!important;padding:8px!important;background:rgba(0,0,0,.9)!important;z-index:72}
@@ -605,6 +638,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;ba
 <script src="js/fx.js"></script>
 <script src="js/deco.js"></script>
 <script src="js/board.js"></script>
+<script src="js/media.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
