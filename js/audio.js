@@ -115,14 +115,20 @@ A.test=function(){A.unlock();if(!S().sound||!A.ctx)return;const play=()=>{if(A.c
 ['pointerdown','pointerup','touchend','mousedown','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{A.unlock();},{passive:true,capture:true}));
 setInterval(A.wake,1200);
 /* 효과음(자물쇠·문): 소리가 켜져 있고 재생 중일 때만 */
-A.sfx=function(name,delay=0){if(!S().sound||S().effects===false||!A.ctx||A.ctx.state!=='running'||!A.G)return;const c=A.ctx,T=c.currentTime+.03+delay,out=A.sfxOut;
- const burst=(t,f,q,len,peak)=>{const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=A.G.noiseBuf;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=q;s.connect(b);b.connect(g);g.connect(out);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.start(t);s.stop(t+len+.05);};
- const tone=(t,type,f0,f1,len,peak,lp)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);let n=o;if(lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.connect(f);n=f;}n.connect(g);g.connect(out);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len+.05);};
- if(name==="key"){tone(T,"square",1250,1180,.05,.05,3200);burst(T,5200,8,.02,.12);return;}   /* 18차: 무전기 키 누름 */
+/* 20차: 효과음이 '삑' 하는 전자음처럼 들리지 않게 —
+   ① 모든 효과음에 짧은 방 울림(잔향)을 조금 섞는다 ② 누를 때마다 높이·세기가 아주 조금씩 달라진다(같은 소리 반복 방지)
+   ③ 단추음(key)·정답(chime)·오답(deny)·경고(buzz)를 네모파 '삑' 대신 딸깍·종·둔탁한 소리로 바꿨다 */
+A.sfxBusOf=function(){if(A.sfxBus)return A.sfxBus;const c=A.ctx,b=c.createGain();b.gain.value=1;b.connect(A.sfxOut);
+ const rv=c.createConvolver();rv.buffer=impulse(c,1.1,3.4);const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3800;const rg=c.createGain();rg.gain.value=.34;b.connect(rv);rv.connect(lp);lp.connect(rg);rg.connect(A.sfxOut);return A.sfxBus=b;};
+A.sfx=function(name,delay=0){if(!S().sound||S().effects===false||!A.ctx||A.ctx.state!=='running'||!A.G)return;const c=A.ctx,T=c.currentTime+.03+delay,out=A.sfxBusOf();
+ const mus=name==='chime'||name==='sting'||name==='power',K=mus?1:1+rnd(-.045,.045),V=mus?1:rnd(.84,1.04);
+ const burst=(t,f,q,len,peak)=>{const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=A.G.noiseBuf;s.loop=true;b.type='bandpass';b.frequency.value=f*K;b.Q.value=q;s.connect(b);b.connect(g);g.connect(out);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak*V,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.start(t,Math.random()*1.5);s.stop(t+len+.05);};
+ const tone=(t,type,f0,f1,len,peak,lp,att)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0*K,t);o.frequency.exponentialRampToValueAtTime(f1*K,t+len);let n=o;if(lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.connect(f);n=f;}n.connect(g);g.connect(out);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak*V,t+(att||.02));g.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len+.05);};
+ if(name==="key"){burst(T,2500,1.3,.024,.2);burst(T+.004,850,1.8,.04,.12);tone(T,'sine',205,115,.05,.13,0,.004);return;}   /* 플라스틱 단추 '딸깍' */
  if(name==='unlock'){burst(T,3600,6,.05,.5);burst(T+.13,2800,6,.05,.45);tone(T+.2,'sawtooth',170,330,.28,.1,900);burst(T+.5,900,3,.12,.6);tone(T+.5,'sine',95,48,.35,.55);}
  else if(name==='door'){burst(T,5200,.7,1.5,.5);tone(T,'sawtooth',130,55,1.1,.12,520);tone(T+.05,'sine',60,36,1.3,.5);burst(T+.85,700,2.5,.2,.6);tone(T+.85,'sine',80,40,.5,.6);}
  /* 13차: 틀린 암호·순서(삐-삐-) / 전원 복구(웅— 올라가는 소리) */
- else if(name==='buzz'){tone(T,'square',150,140,.28,.09,1100);tone(T+.34,'square',150,140,.38,.09,1100);}
+ else if(name==='buzz'){[0,.34].forEach(d=>{const L=d?.38:.27;tone(T+d,'sawtooth',118,113,L,.13,560);tone(T+d,'sawtooth',121.5,116,L,.11,560);burst(T+d,240,1.2,L*.8,.08);});}   /* 낡은 인터폰 버저 '드으—' */
  else if(name==='power'){burst(T,1800,2,.25,.35);tone(T,'sawtooth',45,180,1.3,.11,650);tone(T+.9,'sine',120,240,.6,.18);}
  else if(name==='heart'){tone(T,'sine',70,38,.16,.6);tone(T+.22,'sine',60,34,.2,.42);}
  else if(name==='knock'){[0,.28,.56].forEach(d=>{tone(T+d,'sine',95,45,.22,.7);burst(T+d,300,1.5,.12,.5);});}
@@ -130,7 +136,7 @@ A.sfx=function(name,delay=0){if(!S().sound||S().effects===false||!A.ctx||A.ctx.s
  else if(name==='paper'){burst(T,4200,1.2,.16,.2);burst(T+.12,2600,1.5,.2,.16);}
  else if(name==='sting'){tone(T,'sine',220,208,.9,.14);tone(T,'sine',311,300,.9,.1);}
  /* 17차: 문제 창 안의 정답(밝은 두 음) · 오답(낮고 짧게) */
- else if(name==='chime'){burst(T,5200,4,.04,.18);tone(T,'sine',659,660,.22,.15);tone(T+.11,'sine',988,990,.36,.15);}
- else if(name==='deny'){burst(T,420,2,.08,.22);tone(T,'square',165,110,.2,.06,700);}};
+ else if(name==='chime'){[[0,659.26,.7],[.13,987.77,1.1]].forEach(([d,f,L])=>{tone(T+d,'sine',f,f,L,.14,0,.006);tone(T+d,'sine',f*3.01,f*3.01,L*.35,.03,0,.004);tone(T+d,'sine',f*2,f*2,L*.5,.02,0,.006);});}   /* 오르골 같은 종 두 음 */
+ else if(name==='deny'){burst(T,300,1.4,.1,.26);tone(T,'triangle',150,92,.24,.2,620,.008);}};   /* 둔탁한 '툭' */
 ZV.BACT.sndVol=t=>A.setVol(+t.value/100);
 })();

@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<title>좀비바이러스 연구실 · 확통 방탈출 19차</title>
+<title>좀비바이러스 연구실 · 확통 방탈출 20차</title>
 <style>
 :root{--bg:#14150b;--card:#e2e9e0;--ink:#101a14;--mut:#4a4630;--line:#8da08f;--g:#6b7136;--g2:#3a3f1a;--acid:#e6f27c;--warn:#d98a1c;--bad:#d23f3f;--soft:#cfd9cd;--gold:#ffd84a;--tox:#c9d46a;--sb:1;--vg:.5;
   --font:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','Segoe UI',system-ui,sans-serif}
@@ -555,9 +555,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;ba
 .devv{background:radial-gradient(ellipse at 50% 38%,rgba(46,34,14,.94),rgba(3,3,2,.985) 62%);overflow-y:auto}
 .dvw{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 10px 18px;min-height:100%;justify-content:center}
 .dvt{text-align:center}.dvt b{display:block;color:var(--red);letter-spacing:.2em;font-size:14px;text-shadow:0 0 8px rgba(212,67,46,.6)}.dvt i{font-style:normal;font-size:12px;color:#a9a57c}
-.dvbox{position:relative;flex:none;margin:6px 0 16px;filter:drop-shadow(0 22px 26px #000) drop-shadow(0 0 1px #000)}
-.dvbox.phone{width:min(58vw,240px,25vh);transform:rotate(-7deg)}.dvbox.tape{width:min(62vw,280px,31vh)}.dvbox.mp3{width:min(94vw,560px)}
-.dvbox svg{position:absolute;inset:0;width:100%;height:100%;display:block}.dvbox .dart{pointer-events:none}.dvbox .dtop{pointer-events:none}
+.dvbox{position:relative;flex:none;margin:26px 0 30px;filter:drop-shadow(0 22px 26px #000)}
+.dvbox.phone{width:min(54vw,228px,24vh)}.dvbox.tape{width:min(58vw,264px,29vh)}.dvbox.mp3{width:min(84vw,520px)}
+.dvbox svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+/* 20차: 장치 그림은 js/devart.js 가 칠한 픽셀 그림(이끼가 몸체 밖으로 비어져 나오므로 상자보다 크게 깔린다) */
+.dvbox img{position:absolute;display:block;max-width:none;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .dvbox text{font-family:'GalmuriMono11','Galmuri11',monospace;font-weight:700}
 .dscr{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;font-family:'GalmuriMono11','Galmuri11',monospace;line-height:1.25}
 .phone .dscr{color:#b8e0a0;font-size:clamp(9px,2.6vw,12px);gap:4px;background:radial-gradient(ellipse at 50% 30%,rgba(120,200,110,.18),transparent 70%);text-shadow:0 0 4px rgba(150,230,130,.6);padding:4px}
@@ -568,9 +570,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;ba
 .dglass{position:absolute;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(255,170,60,.0),transparent 70%);transition:background .4s}
 .tape.playing .dglass{background:radial-gradient(ellipse at 50% 55%,rgba(255,170,60,.45),rgba(255,120,20,.08) 70%);animation:tglow 1.3s ease-in-out infinite alternate}
 @keyframes tglow{to{opacity:.65}}
-.reel{transform-box:fill-box;transform-origin:center}.tape.playing .reel{animation:reel 1.4s steps(8) infinite}.tape.rew .reel{animation:reel .3s steps(8) infinite reverse}
+.tape.playing .reel{animation:reel 1.8s steps(12) infinite}.tape.rew .reel{animation:reel .36s steps(12) infinite reverse}
 @keyframes reel{to{transform:rotate(360deg)}}
-.phone.ringing{animation:vib .16s steps(2) infinite}@keyframes vib{0%{transform:rotate(-7deg) translateX(-2px)}100%{transform:rotate(-6deg) translateX(2px)}}
+.phone.ringing{animation:vib .16s steps(2) infinite}@keyframes vib{0%{transform:rotate(-1deg) translateX(-2px)}100%{transform:rotate(1deg) translateX(2px)}}
+.slab h3{margin:14px 0 6px;font-size:14px;color:var(--red);letter-spacing:.08em}.slab .inrow{flex-wrap:wrap}
 .mp3.playing .dscr .band{animation:needt 1s steps(1) infinite}
 .dscr .blink{animation:needt .7s steps(1) infinite;font-style:normal}
 .dkey{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;border-radius:2px}
@@ -638,6 +641,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;ba
 <script src="js/fx.js"></script>
 <script src="js/deco.js"></script>
 <script src="js/board.js"></script>
+<script src="js/devart.js"></script>
 <script src="js/media.js"></script>
 <script src="js/main.js"></script>
 </body>

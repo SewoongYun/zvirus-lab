@@ -9,7 +9,7 @@
 const ZV=window.ZV,{$}=ZV;
 const calm=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const fxc=(el,c,ms)=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),ms);};
-const vib=p=>{try{if(ZV.S.settings.sound&&ZV.S.settings.effects!==false&&navigator.vibrate)navigator.vibrate(p);}catch(e){}};
+const vib=p=>{try{if(ZV.S.settings.sound&&ZV.S.settings.effects!==false&&navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(p);}catch(e){}};
 
 /* ================= ① 화면 전환 · 카메라 ================= */
 const nav0=ZV.navWall;
