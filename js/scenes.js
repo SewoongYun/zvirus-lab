@@ -77,7 +77,7 @@ ZV.wallsFor=function(st){const pids=ZV.stagePids(st),pidOf={},m=ZV.mech(st),tg=T
  const pz=(role,need)=>({id:role+st.id,role,act:pidOf[role]?{k:'pz',pid:pidOf[role],need,role}:{k:'look',text:LOOKTXT[role]}});
  const look=r=>({id:r,role:r,act:r===tg?{k:'tgt'}:{k:'look'}});
  const walls=[
-  {name:'정면',props:[{id:'door',role:'door',act:{k:'door'}},pz('desk',null),look('d1')]},
+  {name:'정면',props:[{id:'door',role:'door',act:{k:'door'}},pz('desk',null),look('d1'),look('vent')]},
   {name:'왼쪽 벽',props:[pz('shelf',null),look('d2'),pz('alcove','lamp')]},
   {name:'오른쪽 벽',props:[pz('chest',hasKey?'key':(m!=='classic'&&CHEST[st.id])||null),look('d3'),pidOf.ext?pz('ext',null):look('d4')]}];
  return{walls,pidOf,hasKey};};
@@ -240,6 +240,7 @@ function drawScene(){const st=ZV.curStage(),G=ZV.G(),svg=$('#scene');if(!svg||!s
    if(done)ov+=`<rect x="${x+w*.1}" y="${y+hh*.08}" width="${w*.8}" height="${hh*.9}" fill="url(#gl2)" opacity=".7" style="mix-blend-mode:screen"/>`;}
   else if(key==='lamp'){ov+=`<circle cx="${cx}" cy="${cy}" r="9" fill="url(#glw)" opacity=".5"/><polygon points="${x+w*.9},${cy} ${x+w+13},${cy-6} ${x+w+13},${cy+6}" fill="url(#beam)" style="mix-blend-mode:screen"/><rect x="${x}" y="${cy-1.7}" width="${w*.82}" height="3.4" rx="1.2" fill="#2d3238" stroke="#0a0c0e" stroke-width=".3"/><rect x="${x+w*.6}" y="${cy-2.2}" width="${w*.26}" height="4.4" rx=".8" fill="#59626b"/><circle cx="${x+w*.9}" cy="${cy}" r="2" fill="#fff6c8"/>`;}
   else if(key==='chest'&&solved)ov+=`<ellipse cx="${cx}" cy="${y+hh*.25}" rx="${w*.4}" ry="${hh*.2}" fill="url(#gl2)" opacity=".8" style="mix-blend-mode:screen"/>`;
+  else if(key==='vent')ov+=ZV.ventOv?ZV.ventOv(x,y,w,hh,!(ZV.recHere&&ZV.recHere(st,'vent'))):'';   /* 18차: 환기구 */
   else if(key==='alcove'&&!solved&&lampHeld)ov+=`<circle cx="${cx}" cy="${cy+hh*.1}" r="${w*.34}" fill="url(#glw)" opacity=".3" style="mix-blend-mode:screen"/>`;
   if(openShown&&(key==='door'||key==='chest'))ov='';
   if(solved&&key!=='door'&&!(openShown&&key==='chest'))ov+=`<circle cx="${cx}" cy="${cy}" r="${Math.min(w,hh)*.3}" fill="url(#gl2)" opacity=".7" style="mix-blend-mode:screen"/>`+padOpen(cx,cy,!!(ZV.fxNew&&ZV.fxNew[key+st.id]),clamp(Math.min(w,hh)/14,1.3,2.2));

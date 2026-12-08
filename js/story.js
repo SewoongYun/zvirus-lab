@@ -15,20 +15,20 @@ ZV.CAST.kang={n:'강 반장',c:'#ff9d5c',side:'r',tag:'인터폰',sonly:'INTERCO
 const RECS={
  s1:{role:'d1',t:'격리 봉쇄 명령서 (사본)',find:'……화이트보드 뒤에 종이 한 장이 끼워져 있다.',
   body:'<b>격리 봉쇄 명령</b><br>대상: 연구동 지하 전 구역<br>발령 시각: <mark>02:10</mark><br>승인: 한 소장<hr><span class="hand">※ 경보 기록 대조 — 연구동 내 최초 감염 경보 <mark>02:47</mark></span>',
-  say:[['dojin','봉쇄 명령이 02:10……. 그런데 연구동 안의 첫 감염 경보는 02:47?'],['dojin','봉쇄가 경보보다 37분이나 빨랐다. ……일단 챙겨 두자. (화면 위 FILE 에서 다시 볼 수 있다.)']]},
- s2:{role:'d3',t:'기록 삭제 요청 로그',find:'……깜빡이는 화면에 지워지다 만 로그가 남아 있다.',
+  say:[['dojin','봉쇄 명령이 02:10……. 그런데 연구동 안의 첫 감염 경보는 02:47?'],['dojin','봉쇄가 경보보다 37분이나 빨랐다. ……일단 챙겨 두자. (화면 위 현황판에서 다시 볼 수 있다.)']]},
+ s2:{role:'vent',t:'기록 삭제 요청 로그',find:'……덮개를 젖히자 안쪽에서 무언가 후다닥 달아났다. 먼지 속에 출력된 로그 한 장이 끼어 있다.',
   body:'<b>서버 작업 로그</b><br>작업: 임상 기록 <mark>1301 ~ 1346</mark> 영구 삭제<br>요청 단말: <mark>소장실</mark><br>요청 시각: 02:31<br>상태: 중단됨 (전원 차단)',
   say:[['dojin','임상 기록 1301번부터 1346번까지 삭제 요청. 요청한 곳은 소장실.'],['dojin','남아 있던 녹화 기록이 1347번이었지. 그 앞의 기록은 전부 지우려 했다는 건가.']]},
  s3:{role:'d3',t:'피험자 명부 (12번)',find:'……관찰창 틀에 명부 한 장이 테이프로 붙어 있다.',
   body:'<b>임상 피험자 명부</b><br>번호: <mark>12</mark><br>구분: 자원자 <s>☑</s> ☐ &nbsp;/&nbsp; <mark>소속 연구원 ☑</mark><br>동의서: <mark>없음</mark><br>투여 물질: H-12',
   say:[['dojin','피험자 12번은 자원자가 아니야. 이 연구동의 연구원이었어. 동의서도 없이…….'],['dojin','유리 너머의 저 사람이……. 아니, 지금은 생각하지 말자.']]},
- s4:{role:'d1',t:'투여 승인서',find:'……검사 화면 아래에 서류철이 끼워져 있다.',
+ s4:{role:'vent',t:'투여 승인서',find:'……덮개를 비틀어 열었다. 차가운 바람과 함께, 비닐에 싼 서류철이 미끄러져 나왔다.',
   body:'<b>후보 물질 H-12 투여 승인서</b><br>대상: 피험자 12번<br>윤리위원회 서명: <mark>(공란)</mark><br>승인자 서명: <span class="hand"><mark>한</mark></span><br>비고: 긴급 · 구두 승인으로 대체',
   say:[['dojin','윤리위원회 서명란이 비어 있어. 승인자 서명은…… "한".'],['dojin','승인받지 않은 투여였다는 뜻이군.']]},
  s5:{role:'d1',t:'결박 장치 작동 기록',find:'……침대 옆 단말이 비상 전원으로 희미하게 켜져 있다. 작동 기록이 떠 있다.',
   body:'<b>12번 병상 결박 장치</b><br>원격 해제: <mark>02:05</mark><br>권한: <mark>소장 ID</mark><br>사유: 이송<br>이송 완료 기록: <mark>없음</mark>',
   say:[['dojin','결박이 풀린 시각이 02:05. 봉쇄 명령이 02:10이었지.'],['dojin','결박을 푼 것도, 5분 뒤에 문을 잠근 것도…… 같은 사람의 권한이야.']]},
- s6:{role:'d3',t:'염기 서열 분석 보고서 (조각)',find:'……찢어진 문서 사이에 온전한 한 장이 남아 있다.',
+ s6:{role:'vent',t:'염기 서열 분석 보고서 (조각)',find:'……덮개를 떼어 내자 긁는 소리가 뚝 멎었다. 덕트 틈에 찢기지 않은 보고서 한 장이 걸려 있다.',
   body:'<b>분석 보고서</b><br>연구동 내 감염체와 해독제 후보 물질 H-12 의 염기 서열 일치도: <mark>97%</mark><br>결론: 바깥 Z-Virus 의 유입 가능성 낮음.<br><mark>H-12 가 피험자의 체내에서 변이한 것으로 추정.</mark>',
   say:[['dojin','연구동에 퍼진 감염체와 해독제 후보 H-12의 일치도가 97%…….'],['dojin','오늘 밤의 감염은 밖에서 들어온 게 아니었어. 사람에게 투여한 H-12가 몸속에서 변이한 거야.']]},
  s7:{role:'d3',t:'손으로 쓴 메모',find:'……경고문 뒤에 접힌 메모지가 꽂혀 있다.',
@@ -46,7 +46,7 @@ ZV.recTry=function(st,key,txt){if(!ZV.recHere(st,key))return false;FL()['rec:'+s
  ZV.say([txt||'자세히 살펴보았다.',RECS[st.id].find],()=>recShow(st.id,true));return true;};
 const paper=(id)=>{const R=RECS[id],i=recIds().indexOf(id)+1;return`<div class="paper"><div class="pno">기록물 ${i}</div><h3>${R.t}</h3><div class="pbody">${R.body}</div></div>`;};
 function recShow(id,isNew){ZV.AUDIO&&ZV.AUDIO.sfx('paper');const c=ZV.recCount();
- $('#ov').innerHTML=`<div class="ov recv"><div class="recw">${isNew?`<div class="recnew">기록물을 발견했다 (${c.n}/${c.of})</div>`:''}${paper(id)}<p style="text-align:center"><button class="btn" data-act="recClose" data-id="${id}" data-new="${isNew?1:''}">${isNew?'FILE 에 넣기':'닫기'}</button></p></div></div>`;}
+ $('#ov').innerHTML=`<div class="ov recv"><div class="recw">${isNew?`<div class="recnew">기록물을 발견했다 (${c.n}/${c.of})</div>`:''}${paper(id)}<p style="text-align:center"><button class="btn" data-act="recClose" data-id="${id}" data-new="${isNew?1:''}">${isNew?'현황판에 붙이기':'닫기'}</button></p></div></div>`;}
 ZV.fileUpd=function(){const b=$('#fileB');if(!b||!ZV.prof())return;const c=ZV.recCount();b.textContent=`FILE ${c.n}/${c.of}`;b.classList.toggle('got',c.n>0);};
 function fileOpen(){const ids=recIds(),c=ZV.recCount(),L=ZV.allStages();
  $('#ov').innerHTML=`<div class="ov"><div class="box filebox"><h2>FILE · 모은 기록물 ${c.n}/${c.of}</h2><p class="small">구역마다 기록물이 한 장씩 숨어 있어요. 자물쇠가 없는 곳도 눌러 보세요. 많이 모을수록 마지막에 할 수 있는 일이 달라져요.</p>
